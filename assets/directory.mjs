@@ -1,0 +1,73 @@
+import { readDirectory } from './api.mjs';
+import { artistLinkMarkup, artistMeta, designation, escapeHtml, genres, photo, validSlug } from './profile-template.mjs';
+import { showDate, usePhotoFallback } from './presentation.mjs';
+
+const form = document.querySelector('#filters');
+const grid = document.querySelector('#artists');
+const status = document.querySelector('#result-status');
+const retry = document.querySelector('#retry');
+const nameOrder = new Intl.Collator('en-US', { sensitivity: 'base', numeric: true });
+const normalized = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+const compareName = (a, b) => nameOrder.compare(a.name, b.name);
+let artists = [];
+
+export function matchingArtists(rows, { category, search, genre, upcoming, sort }) {
+  const needle = normalized(search);
+  const matches = rows.filter(artist =>
+    (category === 'all' || (category === 'tavern' ? artist.part_of_the_tavern : artist.classification === category)) &&
+    normalized(artist.name).includes(needle) && (!genre || artist.genres.includes(genre)) &&
+    (!upcoming || artist.next_show));
+  const comparators = {
+    az: compareName,
+    za: (a, b) => compareName(b, a),
+    next: (a, b) => (a.next_show ? Date.parse(a.next_show.sort_at) : Infinity) -
+      (b.next_show ? Date.parse(b.next_show.sort_at) : Infinity) || compareName(a, b),
+    recent: (a, b) => Date.parse(b.published_at) - Date.parse(a.published_at) || compareName(a, b),
+  };
+  return comparators[sort] ? matches.sort(comparators[sort]) : matches;
+}
+
+function card(artist) {
+  const next = artist.next_show;
+  return `<article class="artist-card">
+    <a class="photo-link" href="./${artist.slug}/" aria-label="Artist profile for ${escapeHtml(artist.name)}">${photo(artist)}</a>
+    <div class="card-body">
+      <h2><a href="./${artist.slug}/">${escapeHtml(artist.name)}</a></h2>
+      ${artistMeta(artist)}${designation(artist)}${genres(artist)}${artistLinkMarkup(artist)}
+      ${next ? `<div class="next-show"><strong>Next show</strong>
+        <span><time datetime="${escapeHtml(next.event_date)}">${showDate(next)}</time>${next.venue_name ? ' · ' + escapeHtml(next.venue_name) : ''}</span></div>` : ''}
+    </div></article>`;
+}
+
+function render() {
+  const controls = form.elements;
+  const matches = matchingArtists(artists, {
+    category: controls.category.value, search: controls.search.value, genre: controls.genre.value,
+    upcoming: controls.upcoming.checked, sort: controls.sort.value,
+  });
+  grid.innerHTML = matches.map(card).join('');
+  status.textContent = matches.length ? `${matches.length} ${matches.length === 1 ? 'artist' : 'artists'}`
+    : artists.length ? 'No artists match these filters.' : 'No artist pages have been published yet.';
+}
+
+async function load() {
+  retry.hidden = true;
+  status.textContent = 'Loading artists…';
+  try {
+    artists = (await readDirectory()).filter(artist => validSlug(artist.slug));
+    const options = Array.from(new Set(artists.flatMap(artist => artist.genres))).sort(nameOrder.compare);
+    form.elements.genre.replaceChildren(new Option('All genres', ''), ...options.map(genre => new Option(genre)));
+    form.hidden = false;
+    render();
+  } catch {
+    status.textContent = 'The Artist Directory is temporarily unavailable.';
+    retry.hidden = false;
+  }
+}
+
+usePhotoFallback(grid);
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('input', render);
+form.addEventListener('reset', () => setTimeout(render, 0));
+retry.addEventListener('click', load);
+void load();
