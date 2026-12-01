@@ -1,0 +1,56 @@
+import { escapeHtml, publicUrl } from './profile-template.mjs';
+import { showDate } from './presentation.mjs';
+
+const ticketLabels = {
+  sold_out: 'Sold out',
+  door_only: 'Tickets at the door',
+  not_required: 'No ticket required',
+  coming_soon: 'Tickets coming soon',
+  sales_ended: 'Ticket sales ended',
+};
+
+export function showTicketDetails(event, { past = false } = {}) {
+  if (past || (event.status && event.status !== 'active')) return { url: '', labels: [] };
+
+  const status = event.ticket_status;
+  // Public feeds can already authorize a presale while general sales are forthcoming.
+  const url = ['sold_out', 'sales_ended', 'door_only', 'not_required'].includes(status)
+    ? '' : publicUrl(event.ticket_url);
+  const labels = [];
+  if (event.admission_type === 'free') labels.push('Free admission');
+  if (!url && Object.hasOwn(ticketLabels, status) && !(status === 'not_required' && event.admission_type === 'free')) {
+    labels.push(ticketLabels[status]);
+  }
+  return { url, labels };
+}
+
+export function showTicketMarkup(event, { past = false, includeInfo = true } = {}) {
+  const { url: tickets, labels } = showTicketDetails(event, { past });
+  const ticketUrl = publicUrl(event.ticket_url);
+  const info = includeInfo ? [event.info_url, event.show_url].map(publicUrl).find(url => url && url !== ticketUrl) : '';
+  return {
+    status: labels.length ? `<ul class="show-ticket-status">${labels.map(label => `<li>${label}</li>`).join('')}</ul>` : '',
+    actions: info || tickets ? `<div class="show-links">
+      ${tickets ? `<a class="show-tickets" href="${escapeHtml(tickets)}" target="_blank" rel="noopener noreferrer">Get Tickets<span class="sr-only"> for ${escapeHtml(event.name)} (opens in a new tab)</span></a>` : ''}
+      ${info ? `<a href="${escapeHtml(info)}">View Show<span class="sr-only">: ${escapeHtml(event.name)}</span></a>` : ''}</div>` : '',
+  };
+}
+
+function localTime(time) {
+  if (!time) return '';
+  const [hour, minute] = time.split(':').map(Number);
+  return `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
+}
+
+export function showCard(event, options) {
+  const venue = [event.venue_name, [event.venue_city, event.venue_region].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+  const times = [event.doors_time && `Doors ${localTime(event.doors_time)}`,
+    event.show_time && `Show ${localTime(event.show_time)}`].filter(Boolean).join(' · ');
+  const { status, actions } = showTicketMarkup(event, options);
+  const timezone = event.timezone ? ` <span class="show-tz">(${escapeHtml(event.timezone)})</span>` : '';
+  return `<li class="show"><time datetime="${escapeHtml(event.event_date)}">${showDate(event)}</time>
+    <div><h3>${escapeHtml(event.name)}</h3>
+    ${venue ? `<p>${escapeHtml(venue)}</p>` : ''}
+    ${times ? `<p>${times}${timezone}</p>` : ''}
+    ${status}</div>${actions}</li>`;
+}

@@ -4,7 +4,7 @@ Static GitHub Pages site for [artist.treasurevalleytechtavern.com](https://artis
 
 ## One-time setup
 
-1. In the TVTT Core Supabase SQL Editor, run `supabase/migrations/20261201000600_tvtt_artist_directory.sql` from the `tvtt-control-room` checkout. The migration starts with zero artists included. It leaves the existing published feeds and access policies in place.
+1. In the TVTT Core Supabase SQL Editor, run the unapplied Artist Directory migrations from the `tvtt-control-room` checkout in order: `20261201000600_tvtt_artist_directory.sql` for the directory and `20261201000700_tvtt_artist_directory_tickets.sql` for next-show tickets and admission status. The first migration starts with zero artists included. Existing access policies stay in place.
 2. Start the updated Control Room. For a hosted Control Room, deploy its updated static build. The directory uses the TVTT Core browser publishable key in `assets/config.mjs`.
 3. In this GitHub repository, open **Settings → Pages**. Choose **Deploy from a branch**, then **main / (root)**. Verify the domain in GitHub. In the repository’s Pages settings, save `artist.treasurevalleytechtavern.com` as the custom domain. Then add the DNS CNAME `artist` pointing to `treasurevalleytechtavern.github.io`. Enable **Enforce HTTPS** when available. GitHub adds the repository’s `CNAME` file when the domain is saved. [GitHub Pages custom domains](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
 
@@ -18,6 +18,12 @@ Static GitHub Pages site for [artist.treasurevalleytechtavern.com](https://artis
 
 The generated page contains a searchable static profile. The deployed page refreshes public artist fields and shows by artist ID. The show list stays empty until TVTT Core has an approved, announced event and website publication with the artist confirmed on the lineup. Past events need existing website publication history. The Control Room content preview shows the profile fields and links before upload.
 
+## Publish a ticket link
+
+In **Control Room → Events → Tickets and admission**, enter the ticket URL, set its availability, and enable **Show on approved websites** for that link. Set ticket on-sale dates, presale type, and sale windows as applicable. The site uses the first available public URL, prioritizing the primary ticket link. It shows **Get Tickets** on the artist's next-show card and in the profile's upcoming shows. Explicit free, sold-out, and door-only states come from the same event data.
+
+Set the event's **Event information URL** or **Facebook event URL** to add **View Show** on the profile. The site uses those recorded URLs for public event details. Existing artist pages load the shared renderer and pick up these changes on refresh after deployment and migration.
+
 ## Update or unpublish an artist
 
 - **Update.** Edit the artist in Control Room, generate a fresh `index.html`, and replace the file in the same folder. This refreshes the static profile, search metadata, and social preview. Live fields and events update on page load.
@@ -26,6 +32,8 @@ The generated page contains a searchable static profile. The deployed page refre
 ## Shared code and future publishing
 
 `assets/profile-template.mjs` exports the profile HTML and sitemap generators as pure JavaScript functions and also provides the browser rendering helpers. Update the Control Room’s `profile-template.mjs` copy when this source changes. CSS, icon assets, and live data modules are shared by all deployed pages.
+
+`assets/show-card.mjs` exports the show card and its ticket controls separately. Other TVTT sites can reuse them with their public show feed. Pass a publication-filtered `ticket_url`, public `status`, `admission_type`, and `ticket_status`, and set `past: true` for archived listings.
 
 A future GitHub Actions workflow can use the same generators. Fetch approved records through a publisher-scoped credential kept in GitHub Actions secrets, generate the approved profiles and sitemap, and remove obsolete pages using a manifest of previously generated paths. Confirm newly deployed pages after Pages succeeds. Start with `workflow_dispatch` and add a Sunday night schedule using `America/Boise` when ready. [GitHub Actions schedule syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onschedule)
 

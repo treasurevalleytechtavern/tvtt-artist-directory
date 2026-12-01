@@ -60,7 +60,7 @@ main { min-height: 68vh; }
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: .5rem 1rem; padding-block: 1rem; margin-top: 4rem; border-top: 1px solid var(--border); color: var(--soft);
 }
-.directory-hero { padding-block: clamp(2.5rem, 8vw, 5.5rem) clamp(2rem, 6vw, 3.5rem); }
+.directory-hero { padding-block: clamp(1.4rem, 3vw, 2.5rem) clamp(2rem, 6vw, 3.5rem); }
 .eyebrow { color: var(--cyan); font: 400 1.5rem "Chicle", Georgia, serif; margin-bottom: .5rem; }
 .directory-hero h1, .profile h1 { font-size: clamp(3rem, 9vw, 6.2rem); }
 .directory-hero h1 { text-shadow: 0 0 30px #63e0e53d; }
@@ -73,7 +73,9 @@ button, .categories span, .show-links a {
   border: 1px solid var(--border); border-radius: 8px; background: #63e0e510; color: var(--text);
   font: 700 1.55rem/1 var(--nav); cursor: pointer; text-decoration: none;
 }
-.categories input:checked + span, .show-links a:last-child { color: #071212; background: var(--cyan); border-color: var(--cyan); }
+.categories input:checked + span, .show-links a.show-tickets { color: #071212; background: var(--cyan); border-color: var(--cyan); }
+.show-links a:hover { border-color: var(--cyan); }
+.show-links a.show-tickets:hover { background: var(--mint); border-color: var(--mint); }
 .categories input:focus-visible + span { outline: 2px solid var(--amber); outline-offset: 2px; }
 button:hover, .categories span:hover { border-color: var(--cyan); }
 .filter-inputs { display: grid; gap: .7rem; }
@@ -126,6 +128,7 @@ select {
 .platforms svg { width: 1rem; height: 1rem; fill: currentColor; flex: 0 0 auto; }
 .next-show { width: 100%; margin-top: auto; padding-top: .55rem; border-top: 1px solid var(--border); display: grid; color: var(--muted); }
 .next-show strong { color: var(--mint); font-size: .88rem; }
+.next-show .show-links { margin-top: .45rem; }
 .profile { padding-top: 1rem; display: grid; gap: 1rem; }
 .back-link { display: inline-flex; align-items: center; min-height: 44px; justify-self: start; }
 #artist-profile { display: grid; gap: 1rem; }
@@ -138,6 +141,8 @@ select {
 .show { display: grid; gap: .4rem 1rem; padding-block: .8rem; border-top: 1px solid var(--border); }
 .show > time { color: var(--mint); font-weight: bold; }
 .show-links { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.show-ticket-status { display: flex; flex-wrap: wrap; gap: .35rem; margin: .4rem 0 0; padding: 0; list-style: none; }
+.show-ticket-status li { border: 1px solid var(--border); border-radius: 5px; color: var(--muted); padding: .1rem .45rem; font-size: .9rem; }
 .show-tz { color: var(--soft); font-size: .85rem; }
 .past-shows { width: 100%; }
 .past-shows summary { cursor: pointer; min-height: 44px; padding: .45rem .6rem; color: var(--cyan); border: 1px solid var(--border); border-radius: 8px; }
@@ -145,7 +150,7 @@ select {
 @media (max-width: 480px) {
   .site-header-inner { gap: .5rem; }
   .site-header nav a, .categories span, .filter-actions button { font-size: 1.2rem; line-height: 1.15; }
-  .directory-hero { padding-block: 1.9rem; }
+  .directory-hero { padding-bottom: 1.9rem; }
   .categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .categories span { width: 100%; min-height: 48px; text-align: center; }
 }

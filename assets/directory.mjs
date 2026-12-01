@@ -1,6 +1,7 @@
 import { readDirectory } from './api.mjs';
 import { artistLinkMarkup, artistMeta, designation, escapeHtml, genres, photo, validSlug } from './profile-template.mjs';
 import { showDate, usePhotoFallback } from './presentation.mjs';
+import { showTicketMarkup } from './show-card.mjs';
 
 const form = document.querySelector('#filters');
 const grid = document.querySelector('#artists');
@@ -29,13 +30,15 @@ export function matchingArtists(rows, { category, search, genre, upcoming, sort 
 
 function card(artist) {
   const next = artist.next_show;
+  const tickets = next ? showTicketMarkup({ ...next, name: next.name || artist.name }, { includeInfo: false }) : null;
   return `<article class="artist-card">
     <a class="photo-link" href="./${artist.slug}/" aria-label="Artist profile for ${escapeHtml(artist.name)}">${photo(artist)}</a>
     <div class="card-body">
       <h2><a href="./${artist.slug}/">${escapeHtml(artist.name)}</a></h2>
       ${artistMeta(artist)}${designation(artist)}${genres(artist)}${artistLinkMarkup(artist)}
       ${next ? `<div class="next-show"><strong>Next show</strong>
-        <span><time datetime="${escapeHtml(next.event_date)}">${showDate(next)}</time>${next.venue_name ? ' · ' + escapeHtml(next.venue_name) : ''}</span></div>` : ''}
+        <span><time datetime="${escapeHtml(next.event_date)}">${showDate(next)}</time>${next.venue_name ? ' · ' + escapeHtml(next.venue_name) : ''}</span>
+        ${tickets.status}${tickets.actions}</div>` : ''}
     </div></article>`;
 }
 
