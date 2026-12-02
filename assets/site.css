@@ -65,7 +65,7 @@ main { min-height: 68vh; }
 .directory-hero h1, .profile h1 { font-size: clamp(3rem, 9vw, 6.2rem); }
 .directory-hero h1 { text-shadow: 0 0 30px #63e0e53d; }
 .directory-hero > p:last-child { color: var(--muted); font-size: clamp(1.05rem, 2.6vw, 1.3rem); margin-top: .8rem; }
-.filters, .artist-card, .profile-section, .profile-hero { border: 1px solid var(--border); background: var(--panel); border-radius: 14px; }
+.filters, .artist-card, .profile-section:not(.spotify-section), .profile-hero { border: 1px solid var(--border); background: var(--panel); border-radius: 14px; }
 .filters { padding: clamp(.8rem, 3vw, 1.4rem); display: grid; gap: 1rem; }
 .categories { padding: 0; border: 0; margin: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: .4rem .55rem; }
 button, .categories span, .show-links a {
@@ -136,6 +136,7 @@ select {
 .profile-heading, .profile-section { display: grid; gap: .9rem; justify-items: start; padding: clamp(1rem, 4vw, 1.9rem); min-width: 0; }
 .profile h2 { color: var(--cyan); font-size: clamp(2rem, 5vw, 3rem); }
 .bio { white-space: pre-line; max-width: 76ch; }
+.spotify-section { gap: .5rem; padding: 0; align-content: start; }
 .spotify { display: block; width: min(100%, 680px); border: 0; border-radius: 12px; }
 .shows { width: 100%; margin: 0; padding: 0; list-style: none; }
 .show { display: grid; gap: .4rem 1rem; padding-block: .8rem; border-top: 1px solid var(--border); }
@@ -153,11 +154,6 @@ select {
   .directory-hero { padding-bottom: 1.9rem; }
   .categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .categories span { width: 100%; min-height: 48px; text-align: center; }
-}
-
-@media (max-width: 375px) {
-  .spotify-section { padding-inline: 3px; }
-  .spotify-section h2 { padding-inline: .7rem; }
 }
 
 @media (min-width: 660px) {
