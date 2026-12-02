@@ -5,8 +5,32 @@ import { showCard } from './show-card.mjs';
 
 const main = document.querySelector('#main');
 const profile = document.querySelector('#artist-profile');
-const shows = document.querySelector('#artist-shows');
+const shows = document.querySelector('#artist-shows') || document.createElement('section');
+shows.id = 'artist-shows';
+shows.classList.add('profile-section');
+// Keep the live show container outside the subtree during profile refresh.
+if (shows.parentElement !== main) main.append(shows);
 const heading = '<h2>Upcoming shows</h2><p>Shows listed by Treasure Valley Tech Tavern.</p>';
+if (!shows.firstElementChild) shows.innerHTML = heading + '<p role="status">Checking for upcoming shows…</p>';
+
+function arrangeProfile() {
+  // The generated profile template remains unchanged. Group its bio and the
+  // separate show container only after the live profile has been refreshed.
+  const bio = Array.from(profile.children).find(node =>
+    node.matches('.profile-section:not(.spotify-section)'));
+  const player = profile.querySelector(':scope > .spotify-section');
+  const column = document.createElement('div');
+  column.className = 'profile-left';
+  if (bio) {
+    bio.before(column);
+    column.append(bio);
+  } else if (player) {
+    player.before(column);
+  } else {
+    profile.append(column);
+  }
+  column.append(shows);
+}
 
 usePhotoFallback(profile);
 try {
@@ -40,3 +64,6 @@ try {
 } catch {
   shows.innerHTML = heading + '<p role="status">Live show listings are temporarily unavailable.</p>';
 }
+
+// Also arrange the static fallback when the network request fails.
+if (shows.isConnected) arrangeProfile();

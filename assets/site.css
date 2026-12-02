@@ -132,6 +132,8 @@ select {
 .profile { padding-top: 1rem; display: grid; gap: 1rem; }
 .back-link { display: inline-flex; align-items: center; min-height: 44px; justify-self: start; }
 #artist-profile { display: grid; gap: 1rem; }
+.profile-left { display: grid; gap: 1rem; min-width: 0; align-content: start; }
+.profile-left .show { grid-template-columns: minmax(0, 1fr); }
 .profile-hero { display: grid; overflow: hidden; }
 .profile-heading, .profile-section { display: grid; gap: .9rem; justify-items: start; padding: clamp(1rem, 4vw, 1.9rem); min-width: 0; }
 .profile h2 { color: var(--cyan); font-size: clamp(2rem, 5vw, 3rem); }
@@ -169,11 +171,11 @@ select {
   .filter-inputs { grid-template-columns: 1.4fr 1fr 1fr; }
   .profile-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
   .profile-hero .artist-photo { aspect-ratio: auto; min-height: 290px; }
-  #artist-profile:has(> .profile-section:not(.spotify-section)):has(> .spotify-section) {
+  #artist-profile:has(> :is(.profile-left, .profile-section:not(.spotify-section))):has(> .spotify-section) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
-  #artist-profile:has(> .profile-section:not(.spotify-section)) > .spotify-section {
+  #artist-profile:has(> :is(.profile-left, .profile-section:not(.spotify-section))) > .spotify-section {
     padding-block-start: calc(clamp(1rem, 4vw, 1.9rem) + 1px);
   }
   #artist-profile > .profile-hero { grid-column: 1 / -1; }
