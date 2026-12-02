@@ -33,11 +33,10 @@ const platforms = [
 
 function artistLinks(artist) {
   return platforms.flatMap(([field, label, icon, hosts]) => {
-    const url = publicUrl(artist[field]);
+    const url = icon === 'spotify' ? spotifyArtistUrl(artist[field]) : publicUrl(artist[field]);
     if (!url) return [];
     const host = new URL(url).hostname;
     if (hosts && !hosts.some(domain => host === domain || host.endsWith('.' + domain))) return [];
-    if (icon === 'spotify' && !/^\/(?:intl-[a-z-]+\/)?artist\/[a-zA-Z0-9]+\/?$/.test(new URL(url).pathname)) return [];
     return [{ url, label, icon, platform: Boolean(hosts) }];
   });
 }
@@ -69,16 +68,24 @@ export function artistMeta(artist, showRegion = false) {
 export const genres = artist => artist.genres?.length ? `<ul class="genres" aria-label="Genres">${artist.genres.map(genre =>
   `<li>${escapeHtml(genre)}</li>`).join('')}</ul>` : '';
 
-export function spotifyTrack(value) {
+export function spotifyArtistUrl(value) {
   const url = publicUrl(value);
   if (!url) return '';
-  const track = new URL(url);
-  const match = track.pathname.match(/^\/(?:intl-[a-z-]+\/)?(?:embed\/)?track\/([a-zA-Z0-9]+)\/?$/);
-  return track.hostname === 'open.spotify.com' && match ? `https://open.spotify.com/embed/track/${match[1]}` : '';
+  const artist = new URL(url);
+  const match = artist.pathname.match(/^\/(?:intl-[a-z-]+\/)?(?:embed\/)?artist\/([a-zA-Z0-9]+)\/?$/);
+  return artist.host === 'open.spotify.com' && match ? `https://open.spotify.com/artist/${match[1]}` : '';
+}
+
+export function spotifyArtistSection(artist) {
+  const url = spotifyArtistUrl(artist.spotify_url);
+  if (!url) return '';
+  const embedUrl = url.replace('/artist/', '/embed/artist/');
+  return `<section class="profile-section spotify-section"><h2>Listen on Spotify</h2>
+      <iframe class="spotify" title="${escapeHtml(artist.name)} on Spotify" src="${embedUrl}" height="352"
+        allow="encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></section>`;
 }
 
 export function profileContent(artist) {
-  const track = spotifyTrack(artist.spotify_track_url);
   const bio = (artist.biography || artist.short_description || '').trim();
   return `<section class="profile-hero">${photo(artist, { eager: true })}
     <div class="profile-heading"><h1>${escapeHtml(artist.name)}</h1>${artistMeta(artist, true)}${genres(artist)}
@@ -86,9 +93,7 @@ export function profileContent(artist) {
     ${artistLinkMarkup(artist)}</div></section>
     ${bio ? `<section class="profile-section"><h2>About ${escapeHtml(artist.name)}</h2>${bio.split(/\n\s*\n/).map(paragraph =>
       `<p class="bio">${escapeHtml(paragraph.trim())}</p>`).join('')}</section>` : ''}
-    ${track ? `<section class="profile-section"><h2>Featured track</h2>
-      <iframe class="spotify" title="Featured Spotify track by ${escapeHtml(artist.name)}" src="${track}" height="152"
-        allow="encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></section>` : ''}`;
+    ${spotifyArtistSection(artist)}`;
 }
 
 function siteHeader(slug) {

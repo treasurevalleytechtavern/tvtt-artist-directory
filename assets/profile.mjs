@@ -13,12 +13,20 @@ try {
   const artist = await readDirectory(main.dataset.artistId);
   if (artist?.slug === main.dataset.artistSlug) {
     const updated = profileContent(artist);
-    // Keep the player mounted when the profile still matches the generated page.
     const template = document.createElement('template');
     template.innerHTML = updated;
     if (!Array.from(template.content.children).every((node, i) => node.isEqualNode(profile.children[i])) ||
         template.content.childElementCount !== profile.childElementCount) {
-      profile.replaceChildren(template.content);
+      const player = profile.lastElementChild;
+      const refreshedPlayer = template.content.lastElementChild;
+      if (player?.matches('.spotify-section') && player.isEqualNode(refreshedPlayer)) {
+        // Leave the iframe in place when only the artist details have changed.
+        refreshedPlayer.remove();
+        while (profile.firstChild !== player) profile.firstChild.remove();
+        profile.insertBefore(template.content, player);
+      } else {
+        profile.replaceChildren(template.content);
+      }
     }
     shows.innerHTML = heading + (artist.upcoming.length
       ? `<ul class="shows">${artist.upcoming.map(event => showCard(event)).join('')}</ul>`

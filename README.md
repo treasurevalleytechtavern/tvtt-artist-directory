@@ -18,6 +18,8 @@ Static GitHub Pages site for [artist.treasurevalleytechtavern.com](https://artis
 
 The generated page contains a searchable static profile. The deployed page refreshes public artist fields and shows by artist ID. The show list stays empty until TVTT Core has an approved, announced event and website publication with the artist confirmed on the lineup. Past events need existing website publication history. The Control Room content preview shows the profile fields and links before upload.
 
+Set **Spotify URL** on the artist record to their Spotify artist profile to display the artist player. The profile loads one responsive Spotify iframe as the visitor approaches it.
+
 ## Publish a ticket link
 
 In **Control Room → Events → Tickets and admission**, enter the ticket URL, set its availability, and enable **Show on approved websites** for that link. Set ticket on-sale dates, presale type, and sale windows as applicable. The site uses the first available public URL, prioritizing the primary ticket link. It shows **Get Tickets** on the artist's next-show card and in the profile's upcoming shows. Explicit free, sold-out, and door-only states come from the same event data.
