@@ -137,7 +137,14 @@ select {
 .profile h2 { color: var(--cyan); font-size: clamp(2rem, 5vw, 3rem); }
 .bio { white-space: pre-line; max-width: 76ch; }
 .spotify-section { gap: .5rem; padding: 0; align-content: start; }
-.spotify { display: block; width: min(100%, 680px); border: 0; border-radius: 12px; }
+.spotify {
+  display: block;
+  width: min(100%, 680px);
+  /* Room for Spotify's player controls and ten Top Tracks. */
+  height: 736px;
+  border: 0;
+  border-radius: 12px;
+}
 .shows { width: 100%; margin: 0; padding: 0; list-style: none; }
 .show { display: grid; gap: .4rem 1rem; padding-block: .8rem; border-top: 1px solid var(--border); }
 .show > time { color: var(--mint); font-weight: bold; }
@@ -162,5 +169,13 @@ select {
   .filter-inputs { grid-template-columns: 1.4fr 1fr 1fr; }
   .profile-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
   .profile-hero .artist-photo { aspect-ratio: auto; min-height: 290px; }
+  #artist-profile:has(> .profile-section:not(.spotify-section)):has(> .spotify-section) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  #artist-profile:has(> .profile-section:not(.spotify-section)) > .spotify-section {
+    padding-block-start: calc(clamp(1rem, 4vw, 1.9rem) + 1px);
+  }
+  #artist-profile > .profile-hero { grid-column: 1 / -1; }
   .show { grid-template-columns: 8rem 1fr auto; }
 }
