@@ -244,10 +244,24 @@
   background: #202020;
 }
 
+.scene .profile-hero .artist-photo {
+  /* Match the directory frame even when the adjacent bio heading grows. */
+  aspect-ratio: 16 / 10;
+  min-height: 0;
+  align-self: center;
+}
+
 .scene .artist-image {
-  object-fit: contain;
+  object-fit: cover;
+  object-position: 50% 20%;
   background: var(--scene-canvas);
 }
+
+/* Keep the faces in frame where these source photos need a different crop. */
+.scene .artist-image[src*="ab6761610000e5eb86ebb7a441140ab46feb0d15"] { object-position: 50% 8%; }
+.scene .artist-image[src*="/artists/subvert-band.png"] { object-position: 50% 14%; }
+.scene .artist-image[src*="/karateriot-1024x1024.jpeg"] { object-position: 50% 45%; }
+.scene .artist-image[src*="/ThoughtsOnBowlingEdited-13.jpg"] { object-position: 50% 45%; }
 
 .scene .photo-fallback {
   place-items: center;
