@@ -110,7 +110,7 @@ export function artistMastheadMarkup({ directory = false } = {}) {
       <nav class="scene-menu" aria-label="Main navigation">
         <a href="/">Home</a>
         <a href="/artists/" aria-current="${directory ? 'page' : 'location'}">Artist</a>
-        <a href="/?type=venue#scene-search">Venue</a>
+        <a href="/venues/">Venue</a>
       </nav>
     </div>
     <div class="scene-masthead-notes">

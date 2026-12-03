@@ -1,5 +1,6 @@
 import { projectUrl, publishableKey } from './config.mjs';
 import { publicUrl, validSlug } from './profile-template.mjs';
+import { showSources } from './listing-sources.mjs';
 
 const websiteSlug = 'treasure-valley-tech-tavern';
 const pageSize = 500;
@@ -16,8 +17,9 @@ const serviceArea = {
 const regionKeys = new Map([['id', 'id'], ['idaho', 'id'], ['or', 'or'], ['oregon', 'or']]);
 const musicTypes = new Set(['concert', 'festival', 'karaoke', 'dj_night', 'open_mic', 'dance_night', 'release_party']);
 const eventFields = [
-  'event_id', 'publication_id', 'event_name', 'event_type', 'status', 'event_date', 'doors_time', 'show_time',
-  'venue_id', 'venue_name', 'venue_city', 'venue_region', 'venue_country', 'short_description', 'description', 'ticket_status',
+  'event_id', 'publication_id', 'event_name', 'event_slug', 'event_type', 'status', 'event_date', 'doors_time', 'show_time',
+  'venue_id', 'venue_name', 'venue_slug', 'venue_city', 'venue_region', 'venue_country', 'short_description', 'description',
+  'admission_type', 'ticket_status',
   'is_featured'
 ].join(',');
 
@@ -33,7 +35,7 @@ function localNow(now) {
   };
 }
 
-function inTreasureValley(city, region, venueCountry) {
+export function inTreasureValley(city, region, venueCountry) {
   const country = searchKey(venueCountry);
   if (country && !['us', 'usa', 'united states', 'united states of america'].includes(country)) return false;
   const area = searchKey(region);
@@ -71,13 +73,11 @@ async function readPublished(view, filters, { websiteScoped = true } = {}) {
   }
 }
 
-export async function readVenuePhotos() {
-  const venues = await readPublished('published_venues', {
-    select: 'venue_id,city,region,country,profile_image_url',
-    profile_image_url: 'not.is.null', order: 'venue_id.asc'
+export function readPublishedVenues() {
+  return readPublished('published_venues', {
+    select: 'venue_id,name,slug,city,region,country,region_name,short_description,website_url,profile_image_url',
+    order: 'venue_id.asc'
   }, { websiteScoped: false });
-  return venues.filter(venue => inTreasureValley(venue.city, venue.region, venue.country))
-    .map(venue => venue.profile_image_url);
 }
 
 export async function readLocalShows(now = new Date()) {
@@ -96,33 +96,34 @@ export async function readLocalShows(now = new Date()) {
     a.event_name.localeCompare(b.event_name) || a.event_id.localeCompare(b.event_id));
 }
 
-function publishedImageUrl(asset) {
-  const mimeType = asset.mime_type?.toLowerCase();
-  if (mimeType && mimeType !== 'application/octet-stream' && !mimeType.startsWith('image/')) return '';
-
-  let url = publicUrl(asset.external_url);
-  if (!url) {
-    const path = asset.storage_path?.split('/');
-    if (asset.storage_bucket !== 'public-media' || !path?.every(part => part && part !== '..' && part !== '.')) return '';
-    url = projectUrl + '/storage/v1/object/public/public-media/' + path.map(encodeURIComponent).join('/');
-  }
-  if (mimeType?.startsWith('image/') ||
-      /\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/i.test(new URL(url).pathname) ||
-      ['flyer', 'photo', 'social_graphic', 'logo', 'release_artwork'].includes(asset.asset_type)) return url;
-  return '';
+function publishedAssetUrl(asset) {
+  const external = publicUrl(asset.external_url);
+  if (external) return external;
+  const path = asset.storage_path?.split('/');
+  if (asset.storage_bucket !== 'public-media' || !path?.every(part => part && part !== '..' && part !== '.')) return '';
+  return projectUrl + '/storage/v1/object/public/public-media/' + path.map(encodeURIComponent).join('/');
 }
 
 export async function readShowExtras(events) {
   const ids = events.map(event => event.publication_id).filter(validSlug);
-  const extras = new Map(ids.map(id => [id, { artists: [], artwork: [], ticket: '' }]));
+  const extras = new Map(ids.map(id => [id, { artists: [], artwork: [], attachment: '', source: '', ticket: '' }]));
   const failures = new Set();
   const feeds = [
     ['lineups', 'published_event_artists', { select: 'publication_id,artist_id,artist_name,billing_order', order: 'publication_id.asc,billing_order.asc.nullslast,artist_id.asc' },
       (record, row) => { if (row.artist_name && !record.artists.includes(row.artist_name)) record.artists.push(row.artist_name); }],
     ['artwork', 'published_event_assets', { order: 'publication_id.asc,is_website_override.desc,is_primary.desc,display_order.asc.nullslast,asset_id.asc' },
       (record, row) => {
-        const url = publishedImageUrl(row);
-        if (url) record.artwork.push({ url, alt: row.alt_text, type: row.asset_type });
+        const url = publishedAssetUrl(row);
+        if (!url) return;
+        const mimeType = row.mime_type?.toLowerCase();
+        const image = mimeType && mimeType !== 'application/octet-stream'
+          ? mimeType.startsWith('image/')
+          : /\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/i.test(new URL(url).pathname);
+        if (image) record.artwork.push({ url, alt: row.alt_text, type: row.asset_type });
+        else if (!mimeType && ['flyer', 'photo', 'social_graphic', 'logo', 'release_artwork'].includes(row.asset_type)) {
+          record.artwork.push({ url, alt: row.alt_text, type: row.asset_type });
+          record.attachment ||= publicUrl(row.external_url);
+        } else record.attachment ||= url;
       }],
     ['tickets', 'published_ticket_links', { select: 'publication_id,ticket_link_id,ticket_url,is_primary,display_order', order: 'publication_id.asc,is_primary.desc,display_order.asc.nullslast,ticket_link_id.asc' },
       (record, row) => { record.ticket ||= publicUrl(row.ticket_url); }]
@@ -139,6 +140,13 @@ export async function readShowExtras(events) {
         failures.add(key);
       }
     }));
+  }
+  for (const event of events) {
+    const record = extras.get(event.publication_id);
+    const source = Object.hasOwn(showSources, event.event_slug) ? showSources[event.event_slug] : null;
+    if (!record || source?.date !== event.event_date) continue;
+    record.source = source.url;
+    record.artwork.push({ url: source.image, type: 'organizer', credit: source.credit, source: source.url });
   }
   return { extras, failures };
 }

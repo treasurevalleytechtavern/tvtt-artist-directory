@@ -1,5 +1,6 @@
 import { readDirectory } from './api.mjs';
-import { readLocalShows, readShowExtras, readVenuePhotos, searchKey } from './home-data.mjs';
+import { readLocalShows, readShowExtras, searchKey } from './home-data.mjs';
+import { readVenueListings, venueHref } from './venue-data.mjs';
 import { compareArtistNames } from './artist-sort-v1.mjs';
 import { escapeHtml, publicUrl, validSlug } from './profile-template.mjs';
 import { showDate } from './presentation.mjs';
@@ -68,12 +69,12 @@ function formatShowDescription(copy) {
 }
 
 function showMarkup(event, extras) {
-  const { artists = [], ticket = '' } = extras.get(event.publication_id) ?? {};
+  const { artists = [], ticket = '', source = '', attachment = '' } = extras.get(event.publication_id) ?? {};
   const date = new Date(event.event_date + 'T12:00:00Z');
   const meta = [event.venue_name, artists.join(', ')].filter(Boolean).join(' · ');
   const location = [event.venue_city, event.venue_region].filter(Boolean).join(', ');
   const copy = event.description || event.short_description;
-  const tickets = showTicketMarkup({ ...event, name: event.event_name, ticket_url: ticket }, { includeInfo: false });
+  const tickets = showTicketMarkup({ ...event, name: event.event_name, ticket_url: ticket, info_url: source || attachment });
   return `<li><details class="home-show" id="show-${event.event_id}">
     <summary aria-label="${escapeHtml([showDate(event), event.event_name, meta].filter(Boolean).join(' · '))}">
       <time datetime="${event.event_date}" aria-hidden="true"><span>${shortMonth.format(date)}</span>${event.event_date.slice(-2)}</time>
@@ -85,17 +86,6 @@ function showMarkup(event, extras) {
       ${tickets.status}${tickets.actions}
     </div>
   </details></li>`;
-}
-
-function indexVenues(events) {
-  const venues = new Map();
-  for (const event of events) {
-    if (!event.venue_name) continue;
-    const place = [event.venue_city, event.venue_region].filter(Boolean).join(', ');
-    const key = event.venue_id || searchKey(event.venue_name + ' ' + place);
-    if (!venues.has(key)) venues.set(key, result('Venue', event.venue_name, showLink(event), place));
-  }
-  index.Venue = [...venues.values()].sort((a, b) => a.label.localeCompare(b.label, 'en'));
 }
 
 function fillRandomPhoto(selector, urls, fallbackUrls = []) {
@@ -125,7 +115,7 @@ function fillRandomPhoto(selector, urls, fallbackUrls = []) {
 function firstWallPosition(queue) {
   const featured = queue.findIndex(({ event }) => event.is_featured);
   if (featured !== -1) return featured;
-  const ticketed = queue.findIndex(({ ticket }) => ticket);
+  const ticketed = queue.findIndex(({ ticket, artwork }) => ticket && artwork.length);
   return ticketed === -1 ? 0 : ticketed;
 }
 
@@ -135,6 +125,8 @@ function startWall(queue) {
   const link = get('flyer-link');
   const details = get('flyer-details');
   const tickets = get('flyer-tickets');
+  const source = get('flyer-source');
+  const artFrame = status.parentElement;
   const caption = get('flyer-caption');
   const controls = get('flyer-controls');
   const pause = get('flyer-pause');
@@ -156,8 +148,12 @@ function startWall(queue) {
 
   function render(announce = false) {
     const item = queue[position];
-    for (const element of [link, details, caption]) element.hidden = !item;
+    const art = item?.artwork[0];
+    for (const element of [details, caption]) element.hidden = !item;
+    link.hidden = !art;
+    artFrame.hidden = Boolean(item) && !art;
     tickets.hidden = !item?.ticket;
+    source.hidden = !(item?.attachment || item?.source);
     controls.hidden = queue.length < 2;
     status.hidden = Boolean(item);
     if (!item) {
@@ -165,12 +161,18 @@ function startWall(queue) {
       clearTimeout(timer);
       return;
     }
-    const { event, artwork: [art] } = item;
+    const { event } = item;
     link.href = details.href = showLink(event);
     if (item.ticket) tickets.href = item.ticket;
     else tickets.removeAttribute('href');
-    image.alt = art.alt || `${art.type === 'flyer' ? 'Flyer' : 'Show image'} for ${event.event_name}`;
-    image.src = art.url;
+    if (art) {
+      image.alt = art.alt || `${art.type === 'flyer' ? 'Flyer' : 'Show image'} for ${event.event_name}`;
+      image.src = art.url;
+    }
+    if (item.attachment || item.source) {
+      source.href = item.attachment || item.source;
+      source.textContent = item.attachment ? 'View attachment' : art?.credit ? `Source: ${art.credit}` : 'Event website';
+    }
     caption.textContent = `${event.event_name} · ${showDate(event)}`;
     if (announce) announcement.textContent = `Show ${position + 1} of ${queue.length}. ${caption.textContent}`;
     pause.textContent = paused ? 'Play' : 'Pause';
@@ -185,11 +187,11 @@ function startWall(queue) {
 
   image.addEventListener('load', () => { displayed = true; });
   image.addEventListener('error', () => {
-    if (!queue.length) return;
+    if (!queue[position]?.artwork.length) return;
     const current = queue[position];
     const failedUrl = current.artwork[0].url;
     current.artwork = current.artwork.filter(art => art.url !== failedUrl);
-    if (current.artwork.length) {
+    if (current.artwork.length || current.attachment || current.source || current.ticket) {
       render();
       return;
     }
@@ -240,11 +242,23 @@ async function loadArtists() {
   renderSearch();
 }
 
-async function loadShows() {
+async function loadVenues(schedule) {
+  try {
+    const venues = await readVenueListings(await schedule.catch(() => []));
+    fillRandomPhoto('.home-photo--venues', venues.map(venue => venue.profile_image_url));
+    index.Venue = venues.map(venue => result('Venue', venue.name, venueHref(venue), [venue.city, venue.region].filter(Boolean).join(', ')));
+    sources.Venue = 'ready';
+  } catch {
+    sources.Venue = 'error';
+  }
+  renderSearch();
+}
+
+async function loadShows(schedule) {
   const showsStatus = get('shows-status');
   const wallStatus = get('wall-status');
   try {
-    const events = await readLocalShows();
+    const events = await schedule;
     const { extras, failures } = await readShowExtras(events);
     nextShows.innerHTML = events.slice(0, previews).map(event => showMarkup(event, extras)).join('');
     get('remaining-shows').innerHTML = events.slice(previews).map(event => showMarkup(event, extras)).join('');
@@ -256,17 +270,16 @@ async function loadShows() {
     index.Show = events.map(event => result('Show', event.event_name, showLink(event),
       [showDate(event), event.venue_name].filter(Boolean).join(' · '),
       [event.venue_city, ...(extras.get(event.publication_id)?.artists ?? [])].join(' ')));
-    indexVenues(events);
-    sources.Show = sources.Venue = 'ready';
+    sources.Show = 'ready';
     openShowFromLink();
 
     const wall = events.flatMap(event => {
-      const { artwork, ticket } = extras.get(event.publication_id) ?? {};
-      if (!artwork?.length) return [];
+      const { artwork = [], ticket, attachment, source } = extras.get(event.publication_id) ?? {};
+      const { url } = showTicketDetails({ ...event, ticket_url: ticket });
+      if (!artwork.length && !url && !attachment && !source) return [];
       const flyers = artwork.filter(art => art.type === 'flyer');
       const otherImages = artwork.filter(art => art.type !== 'flyer');
-      const { url } = showTicketDetails({ ...event, ticket_url: ticket });
-      return [{ event, artwork: [...flyers, ...otherImages], ticket: url }];
+      return [{ event, artwork: [...flyers, ...otherImages], ticket: url, attachment, source }];
     });
     fillRandomPhoto('.home-photo--shows',
       wall.flatMap(({ artwork }) => artwork.filter(art => art.type === 'photo').map(art => art.url)),
@@ -276,7 +289,7 @@ async function loadShows() {
       ? 'Show images are temporarily unavailable.'
       : 'No images are available for upcoming shows.';
   } catch {
-    sources.Show = sources.Venue = 'error';
+    sources.Show = 'error';
     showsStatus.textContent = 'Upcoming shows are temporarily unavailable.';
     wallStatus.textContent = 'Show images are temporarily unavailable.';
   }
@@ -290,21 +303,12 @@ if (new URLSearchParams(location.search).get('type') === 'venue') {
 }
 form.addEventListener('input', renderSearch);
 form.addEventListener('submit', event => { event.preventDefault(); renderSearch(); });
-get('browse-venues').addEventListener('click', event => {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  query.value = '';
-  type.value = 'Venue';
-  renderSearch();
-  query.focus();
-});
 window.addEventListener('hashchange', openShowFromLink);
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#show-"]');
   if (link?.hash === location.hash) openShowFromLink();
 });
 void loadArtists();
-void loadShows();
-readVenuePhotos().then(urls => fillRandomPhoto('.home-photo--venues', urls)).catch(() => {
-  // The card keeps its placeholder when public venue photography is unavailable.
-});
+const schedule = readLocalShows();
+void loadShows(schedule);
+void loadVenues(schedule);

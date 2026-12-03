@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Venue Directory | Scene Treasure Valley</title>
+  <meta name="description" content="Find live music venues and their upcoming shows in the Treasure Valley.">
+  <link rel="canonical" href="https://scene.treasurevalleytechtavern.com/venues/">
+  <meta property="og:title" content="Venue Directory | Scene Treasure Valley">
+  <meta property="og:description" content="Find live music venues and their upcoming shows in the Treasure Valley.">
+  <meta property="og:url" content="https://scene.treasurevalleytechtavern.com/venues/">
+  <meta property="og:image" content="https://scene.treasurevalleytechtavern.com/assets/scene-social.png">
+  <link rel="icon" href="/assets/scene.favicon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/scene.css">
+  <script type="module" src="/assets/venue-directory.mjs"></script>
+</head>
+<body class="scene">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="scene-masthead">
+    <div class="scene-masthead-top">
+      <div class="scene-lockup" role="img" aria-label="Scene Treasure Valley"><span class="scene-wordmark">scene<span>.</span></span>
+        <span class="scene-region">Treasure<br>Valley</span></div>
+      <nav class="scene-menu" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/artists/">Artist</a>
+        <a href="/venues/" aria-current="page">Venue</a>
+      </nav>
+    </div>
+    <div class="scene-masthead-notes">
+      <p>For the love of the scene.<br><span>Homegrown in Idaho.</span></p>
+      <a class="scene-credit" href="https://treasurevalleytechtavern.com/"><span>Built by</span>Treasure Valley<br>Tech Tavern</a>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="directory-hero" aria-labelledby="directory-title">
+      <h1 id="directory-title">Venue Directory</h1>
+      <p>Find places to see live music around the Treasure Valley.</p>
+    </section>
+    <form id="venue-filters" class="filters" role="search" aria-label="Filter venues" hidden>
+      <div class="filter-field"><label for="venue-search">Venue name or city</label>
+        <input id="venue-search" type="search" placeholder="Search venues">
+      </div>
+    </form>
+    <p id="venue-status" class="result-status" role="status">Loading venues…</p>
+    <button id="venue-retry" type="button" hidden>Try again</button>
+    <noscript><p><a href="/venues/shredder/">The Shredder</a> · Enable JavaScript to browse all venue listings.</p></noscript>
+    <div id="venue-list" class="artist-grid" aria-label="Venues"></div>
+  </main>
+  <footer class="site-footer"><p>Issues? <a href="mailto:issues@treasurevalleytechtavern.com">Send us an email</a></p>
+    <nav aria-label="Footer navigation"><a href="https://treasurevalleytechtavern.com/contact/">Contact</a></nav></footer>
+</body>
+</html>
