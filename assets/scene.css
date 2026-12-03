@@ -244,6 +244,11 @@
   background: #202020;
 }
 
+.scene .artist-image {
+  object-fit: contain;
+  background: var(--scene-canvas);
+}
+
 .scene .photo-fallback {
   place-items: center;
   background: #202020;
