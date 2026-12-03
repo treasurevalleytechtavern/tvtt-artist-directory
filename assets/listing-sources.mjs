@@ -2,6 +2,7 @@
 export const venueSources = new Map([
   ['47607387-a042-5dad-9fb8-aece894b207d', {
     slug: 'shredder',
+    websiteSlug: 'shredder',
     photo: 'https://theduckclub.com/wp-content/uploads/2023/01/1X9A0966-scaled.jpg',
     source: 'https://theduckclub.com/venues/the-shredder/',
     credit: 'Duck Club'

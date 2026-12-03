@@ -1,6 +1,6 @@
 import { projectUrl, publishableKey } from './config.mjs';
 import { publicUrl, validSlug } from './profile-template.mjs';
-import { showSources } from './listing-sources.mjs';
+import { showSources, venueSources } from './listing-sources.mjs';
 
 const websiteSlug = 'treasure-valley-tech-tavern';
 const pageSize = 500;
@@ -17,7 +17,8 @@ const serviceArea = {
 const regionKeys = new Map([['id', 'id'], ['idaho', 'id'], ['or', 'or'], ['oregon', 'or']]);
 const musicTypes = new Set(['concert', 'festival', 'karaoke', 'dj_night', 'open_mic', 'dance_night', 'release_party']);
 const eventFields = [
-  'event_id', 'publication_id', 'event_name', 'event_slug', 'event_type', 'status', 'event_date', 'doors_time', 'show_time',
+  'event_id', 'publication_id', 'website_slug', 'event_name', 'event_slug', 'event_type', 'status', 'event_date',
+  'doors_time', 'show_time',
   'venue_id', 'venue_name', 'venue_slug', 'venue_city', 'venue_region', 'venue_country', 'short_description', 'description',
   'admission_type', 'age_restriction', 'ticket_status',
   'is_featured'
@@ -80,20 +81,34 @@ export function readPublishedVenues() {
   }, { websiteScoped: false });
 }
 
-export async function readLocalShows(now = new Date()) {
+async function readShows(now, filters = {}) {
   const today = localNow(now);
   const rows = await readPublished('published_events', {
     select: eventFields, status: 'eq.active', event_type: 'in.(' + [...musicTypes].join(',') + ')',
-    event_date: 'gte.' + today.date, order: 'event_date.asc,publication_id.asc'
+    event_date: 'gte.' + today.date, order: 'event_date.asc,publication_id.asc', ...filters
   });
   const byEvent = new Map();
   for (const row of rows) {
-    if (eligible(row, today) && !byEvent.has(row.event_id)) byEvent.set(row.event_id, row);
+    if (eligible(row, today) && (!byEvent.has(row.event_id) || row.website_slug === websiteSlug)) {
+      byEvent.set(row.event_id, row);
+    }
   }
   return [...byEvent.values()].sort((a, b) =>
     a.event_date.localeCompare(b.event_date) ||
     (startTime(a) || '24:00:00').localeCompare(startTime(b) || '24:00:00') ||
     a.event_name.localeCompare(b.event_name) || a.event_id.localeCompare(b.event_id));
+}
+
+export function readLocalShows(now = new Date()) {
+  return readShows(now);
+}
+
+export function readVenueShows(venueId, now = new Date()) {
+  const venueWebsite = venueSources.get(venueId)?.websiteSlug;
+  return readShows(now, {
+    venue_id: 'eq.' + venueId,
+    ...(venueWebsite && { website_slug: 'in.(' + websiteSlug + ',' + venueWebsite + ')' })
+  });
 }
 
 function publishedAssetUrl(asset) {
@@ -134,7 +149,7 @@ export async function readShowExtras(events) {
     const publication_id = 'in.(' + ids.slice(i, i + 80).join(',') + ')';
     await Promise.all(feeds.map(async ([key, view, filters, consume]) => {
       try {
-        for (const row of await readPublished(view, { ...filters, publication_id })) {
+        for (const row of await readPublished(view, { ...filters, publication_id }, { websiteScoped: false })) {
           const record = extras.get(row.publication_id);
           if (record) consume(record, row);
         }

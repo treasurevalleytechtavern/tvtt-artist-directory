@@ -1,4 +1,4 @@
-import { readLocalShows, readPublishedVenues, readShowExtras } from './home-data.mjs';
+import { readPublishedVenues, readShowExtras, readVenueShows } from './home-data.mjs';
 import { venueSources } from './listing-sources.mjs';
 import { escapeHtml, publicUrl } from './profile-template.mjs';
 import { localTime, showTicketMarkup } from './show-card.mjs';
@@ -11,6 +11,7 @@ const shows = document.getElementById('venue-shows');
 const status = shows.querySelector('[role="status"]');
 const list = document.getElementById('venue-show-list');
 const allShows = document.getElementById('venue-all-shows');
+const jumpToShows = document.getElementById('venue-jump-shows');
 const { venueId, venueSlug } = main.dataset;
 const dateFormat = new Intl.DateTimeFormat('en-US', {
   weekday: 'short', month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC'
@@ -51,12 +52,19 @@ function addVenuePhoto(venue) {
   loadPhoto();
 }
 
-async function upcomingAtVenue() {
-  const events = (await readLocalShows()).filter(event => event.venue_id === venueId);
+async function upcomingAtVenue(confirmed) {
+  let events;
+  try {
+    events = await readVenueShows(venueId);
+  } catch (error) {
+    if (confirmed.length) return confirmed;
+    throw error;
+  }
   const { extras } = await readShowExtras(events);
   return events.map(event => {
     const { artists, artwork, source, attachment, ticket } = extras.get(event.publication_id) ?? {};
-    return { ...event, name: event.event_name, info_url: source || attachment, ticket_url: ticket,
+    const registered = confirmed.find(show => show.event_date === event.event_date && show.name === event.event_name);
+    return { ...event, name: event.event_name, info_url: source || registered?.info_url || attachment, ticket_url: ticket || registered?.ticket_url,
       artists, flyer_url: artwork?.find(image => image.type === 'flyer')?.url };
   });
 }
@@ -99,11 +107,12 @@ try {
     shows.remove();
   } else {
     addVenuePhoto(publicVenue);
-    const upcoming = venue?.upcoming ?? await upcomingAtVenue();
+    const upcoming = await upcomingAtVenue(venue?.upcoming ?? []);
     if (upcoming.length) {
       list.innerHTML = `<ul class="shows venue-show-list">${upcoming.map(venueShowCard).join('')}</ul>`;
       status.remove();
       allShows.hidden = false;
+      if (jumpToShows) jumpToShows.hidden = false;
     } else shows.remove();
   }
 } catch {
