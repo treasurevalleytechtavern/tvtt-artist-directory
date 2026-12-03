@@ -59,6 +59,14 @@ function openShowFromLink() {
   show.querySelector('summary').focus({ preventScroll: true });
 }
 
+function formatShowDescription(copy) {
+  // Escape feed text first. Only the site's own strong tags become HTML.
+  return escapeHtml(copy).replace(
+    /(?<![\\*])\*\*(?![\s*])((?:[^\r\n*]|\*(?!\*))+?)(?<![\s\\*])\*\*(?!\*)/g,
+    '<strong>$1</strong>'
+  );
+}
+
 function showMarkup(event, extras) {
   const { artists = [], ticket = '' } = extras.get(event.publication_id) ?? {};
   const date = new Date(event.event_date + 'T12:00:00Z');
@@ -73,7 +81,7 @@ function showMarkup(event, extras) {
     </summary>
     <div class="home-show-copy">
       ${location ? `<p>${escapeHtml(location)}</p>` : ''}
-      ${copy ? `<p>${escapeHtml(copy)}</p>` : ''}
+      ${copy ? `<p>${formatShowDescription(copy)}</p>` : ''}
       ${tickets.status}${tickets.actions}
     </div>
   </details></li>`;
