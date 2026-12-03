@@ -2,6 +2,7 @@ import { readDirectory } from './api.mjs';
 import { artistLinkMarkup, artistMeta, designation, escapeHtml, genres, photo, validSlug } from './profile-template.mjs';
 import { showDate, usePhotoFallback } from './presentation.mjs';
 import { showTicketMarkup } from './show-card.mjs';
+import { compareArtistNames } from './artist-order.mjs';
 
 const form = document.querySelector('#filters');
 const grid = document.querySelector('#artists');
@@ -9,7 +10,8 @@ const status = document.querySelector('#result-status');
 const retry = document.querySelector('#retry');
 const nameOrder = new Intl.Collator('en-US', { sensitivity: 'base', numeric: true });
 const normalized = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
-const compareName = (a, b) => nameOrder.compare(a.name, b.name);
+const compareName = (a, b) => compareArtistNames(a.name, b.name);
+const classificationOrder = { local: 1, touring: 2, unclassified: 3 };
 let artists = [];
 
 export function matchingArtists(rows, { category, search, genre, upcoming, sort }) {
@@ -19,6 +21,14 @@ export function matchingArtists(rows, { category, search, genre, upcoming, sort 
     normalized(artist.name).includes(needle) && (!genre || artist.genres.includes(genre)) &&
     (!upcoming || artist.next_show));
   const comparators = {
+    recommended: (a, b) => {
+      if (Number.isInteger(a.recommended_rank) && Number.isInteger(b.recommended_rank)) {
+        return a.recommended_rank - b.recommended_rank || compareName(a, b);
+      }
+      // The original feed sorts clients by private seniority but cannot identify date ties.
+      if (a.part_of_the_tavern || b.part_of_the_tavern) return Number(Boolean(b.part_of_the_tavern)) - Number(Boolean(a.part_of_the_tavern));
+      return (classificationOrder[a.classification] ?? 3) - (classificationOrder[b.classification] ?? 3) || compareName(a, b);
+    },
     az: compareName,
     za: (a, b) => compareName(b, a),
     next: (a, b) => (a.next_show ? Date.parse(a.next_show.sort_at) : Infinity) -
