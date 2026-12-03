@@ -3,59 +3,132 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Artist Directory | Treasure Valley Tech Tavern</title>
-  <meta name="description" content="Discover local and touring artists, listen to their music, and find upcoming shows listed by Treasure Valley Tech Tavern.">
-  <link rel="canonical" href="https://artist.treasurevalleytechtavern.com/">
+  <title>Scene Treasure Valley</title>
+  <meta name="description" content="A little corner of the internet for our music community. Discover Treasure Valley artists, venues and upcoming shows.">
+  <link rel="canonical" href="https://scene.treasurevalleytechtavern.com/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Artist Directory | Treasure Valley Tech Tavern">
-  <meta property="og:description" content="Discover local and touring artists, listen to their music, and find upcoming shows.">
-  <meta property="og:url" content="https://artist.treasurevalleytechtavern.com/">
-  <meta property="og:image" content="https://artist.treasurevalleytechtavern.com/assets/tvtt-circle-logo.png">
-  <link rel="icon" href="./assets/favicon-tvtt.png">
-  <link rel="stylesheet" href="./assets/site.css">
-  <script type="module" src="./assets/directory.mjs"></script>
+  <meta property="og:title" content="Scene Treasure Valley">
+  <meta property="og:description" content="Discover Treasure Valley artists, venues and upcoming shows.">
+  <meta property="og:url" content="https://scene.treasurevalleytechtavern.com/">
+  <meta property="og:image" content="https://scene.treasurevalleytechtavern.com/assets/scene-social.png">
+  <link rel="icon" href="/assets/scene.favicon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/scene.css">
+  <link rel="stylesheet" href="/assets/home.css">
+  <script type="module" src="/assets/home.mjs"></script>
 </head>
-<body>
+<body class="scene scene-home">
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header"><div class="site-header-inner">
-    <a href="https://treasurevalleytechtavern.com/" class="site-logo"><img src="./assets/tvtt-circle-logo.png" alt="Treasure Valley Tech Tavern" width="60" height="60"></a>
-    <nav aria-label="Main navigation"><a href="./" aria-current="page">Artist Directory</a><a href="https://treasurevalleytechtavern.com/">Home</a></nav>
-  </div></header>
-  <main id="main">
-    <section class="directory-hero" aria-labelledby="directory-title">
-      <p class="eyebrow">Treasure Valley Tech Tavern</p>
-      <h1 id="directory-title">Artist Directory</h1>
-      <p>Discover local and touring artists, hear their music, and find their next shows.</p>
+  <header class="scene-masthead">
+    <div class="scene-lockup" role="img" aria-label="Scene Treasure Valley">
+      <span class="scene-wordmark">scene<span>.</span></span>
+      <span class="scene-region">Treasure<br>Valley</span>
+    </div>
+    <div class="scene-masthead-notes">
+      <p>For the love of the scene.<br><span>Homegrown in Idaho.</span></p>
+      <p class="scene-credit"><span>Built by</span>Treasure Valley<br>Tech Tavern</p>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="scene-search" class="home-search" aria-label="Search Scene">
+      <form id="search-form" role="search" hidden>
+        <label class="sr-only" for="search-query">Find a band, venue or show</label>
+        <input id="search-query" type="search" name="q" placeholder="Find a band, venue or show…" autocomplete="off">
+        <label class="sr-only" for="search-type">Result type</label>
+        <select id="search-type" name="type">
+          <option value="">All types</option>
+          <option value="Artist">Artists</option>
+          <option value="Venue">Venues</option>
+          <option value="Show">Shows</option>
+        </select>
+        <button type="submit">Search</button>
+      </form>
+      <noscript><p>Enable JavaScript to search Scene and see upcoming shows. You can also visit the <a href="/artists/">artist directory</a>.</p></noscript>
+      <p id="search-status" role="status" hidden></p>
+      <ul id="search-results" hidden></ul>
     </section>
-    <form id="filters" class="filters" role="search" aria-label="Filter artists" hidden>
-      <fieldset class="categories">
-        <legend class="sr-only">Artist category</legend>
-        <label><input type="radio" name="category" value="all" checked><span>All Artists</span></label>
-        <label><input type="radio" name="category" value="local"><span>Local Artists</span></label>
-        <label><input type="radio" name="category" value="touring"><span>Touring Artists</span></label>
-        <label><input type="radio" name="category" value="tavern"><span>Part of the Tavern</span></label>
-      </fieldset>
-      <div class="filter-inputs">
-        <div class="filter-field"><label for="artist-search">Artist name</label><input id="artist-search" name="search" type="search" placeholder="Search by name"></div>
-        <div class="filter-field"><label for="artist-genre">Genre</label><select id="artist-genre" name="genre"><option value="">All genres</option></select></div>
-        <div class="filter-field"><label for="artist-sort">Sort by</label><select id="artist-sort" name="sort">
-          <option value="recommended">Recommended</option><option value="az">Artist Name A–Z</option>
-          <option value="za">Artist Name Z–A</option><option value="next">Next Upcoming Show</option>
-          <option value="recent">Recently Added</option>
-        </select></div>
-      </div>
-      <div class="filter-actions">
-        <label class="check"><input name="upcoming" type="checkbox"> Has Upcoming Shows</label>
-        <button type="reset">Reset filters</button>
-      </div>
-    </form>
-    <p id="result-status" class="result-status" role="status">Loading artists…</p>
-    <button id="retry" type="button" hidden>Try again</button>
-    <noscript><p>Enable JavaScript to search the directory.</p></noscript>
-    <div id="artists" class="artist-grid" aria-label="Artists"></div>
+
+    <section class="home-paper home-intro" aria-labelledby="home-title">
+      <h1 id="home-title">THE MUSIC. THE PLACES. THE PEOPLE.</h1>
+      <p>A little corner of the internet for our music community.</p>
+    </section>
+
+    <nav class="home-polaroids" aria-label="Explore Scene">
+      <a class="home-polaroid" href="/artists/">
+        <span class="home-tape" aria-hidden="true"></span>
+        <span class="home-photo home-photo--artists" aria-hidden="true">Artist photo</span>
+        <span class="home-polaroid-label"><strong>Artists</strong><span>Discover the music.</span></span>
+      </a>
+      <a class="home-polaroid" href="#venue-browse">
+        <span class="home-tape" aria-hidden="true"></span>
+        <span class="home-photo home-photo--venues" aria-hidden="true">Venue photo</span>
+        <span class="home-polaroid-label"><strong>Venues</strong><span>Explore the places.</span></span>
+      </a>
+      <a class="home-polaroid" href="#happening-here">
+        <span class="home-tape" aria-hidden="true"></span>
+        <span class="home-photo home-photo--shows" aria-hidden="true">Show photo</span>
+        <span class="home-polaroid-label"><strong>Shows</strong><span>Go see something.</span></span>
+      </a>
+    </nav>
+
+    <div class="home-board">
+      <section id="happening-here" aria-labelledby="happening-title" tabindex="-1">
+        <h2 id="happening-title">Happening Here</h2>
+        <p class="home-kicker">Upcoming shows in the Treasure Valley.</p>
+        <p id="shows-status" role="status">Checking for upcoming shows…</p>
+        <noscript><p>Upcoming listings are available with JavaScript enabled.</p></noscript>
+        <ol id="home-shows" class="home-show-list" hidden></ol>
+        <details id="more-shows" class="home-more" hidden>
+          <summary>View all shows</summary>
+          <ol id="remaining-shows" class="home-show-list" start="5"></ol>
+        </details>
+      </section>
+      <section class="home-wall" aria-labelledby="wall-title">
+        <h2 id="wall-title">On the Wall</h2>
+        <div class="home-wall-art">
+          <p id="wall-status" role="status">Checking for upcoming flyers…</p>
+          <a id="flyer-link" hidden><img id="flyer-image" alt=""></a>
+        </div>
+        <p id="flyer-caption" class="home-wall-caption" aria-live="off" hidden></p>
+        <div class="home-wall-links">
+          <a id="flyer-details" hidden>See show details</a>
+          <a id="flyer-tickets" hidden>Get tickets</a>
+        </div>
+        <div id="flyer-controls" class="home-wall-controls" aria-label="Flyer controls" hidden>
+          <button type="button" id="flyer-prev">Previous</button>
+          <button type="button" id="flyer-next">Next</button>
+          <button type="button" id="flyer-pause">Pause</button>
+        </div>
+        <span id="flyer-announcement" class="sr-only" aria-live="polite"></span>
+      </section>
+    </div>
+
+    <section id="venue-browse" class="home-venues" aria-labelledby="venue-title" tabindex="-1">
+      <h2 id="venue-title">Venues</h2>
+      <p id="venues-status">Checking published shows for venues…</p>
+      <ul id="home-venues" hidden></ul>
+    </section>
+
+    <section class="home-about" id="about-scene" aria-labelledby="about-title">
+      <h2 id="about-title">Why scene. exists</h2>
+      <p>I love going to shows, discovering bands I've never heard before, and being part of the community that live music brings together.</p>
+      <p>Finding local bands shouldn't be so difficult. I'm already out there discovering them and doing the research, so why not share what I find?</p>
+      <p>The music scene can only grow if we build it.</p>
+    </section>
+    <section class="home-paper home-contribute" id="contribute" aria-labelledby="contribute-title">
+      <h2 id="contribute-title">KNOW SOMETHING WE'RE MISSING?</h2>
+      <p>A band? A venue? A show? Help us fill in the gaps.</p>
+      <a href="mailto:issues@treasurevalleytechtavern.com?subject=Scene%20suggestion">Contribute to the scene.</a>
+    </section>
   </main>
-  <footer class="site-footer"><div><p>Powered by Treasure Valley Tech Tavern</p>
-    <p>Issues? <a href="mailto:issues@treasurevalleytechtavern.com">Send us an email</a></p></div>
-    <nav aria-label="Footer navigation"><a href="https://treasurevalleytechtavern.com/contact/">Contact</a></nav></footer>
+  <footer class="site-footer home-footer">
+    <nav aria-label="Footer navigation">
+      <a href="#about-scene">About scene.</a>
+      <span>Scene etiquette <small>(planned)</small></span>
+      <a href="#contribute">Suggest an update</a>
+      <a href="https://treasurevalleytechtavern.com/contact/">Contact</a>
+    </nav>
+    <p>Homegrown in Idaho. Built by <a href="https://treasurevalleytechtavern.com/">Treasure Valley Tech Tavern</a>.</p>
+  </footer>
 </body>
 </html>

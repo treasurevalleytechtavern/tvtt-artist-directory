@@ -1,0 +1,334 @@
+/* Load after site.css. The Scene theme is opt-in for static pages. */
+.scene {
+  color-scheme: dark;
+  --scene-canvas: #000;
+  --scene-ink: #f5f5f5;
+  --scene-rule: #434343;
+  --scene-control: #838383;
+  --scene-hover: #242424;
+  --scene-selected: #333;
+  --scene-mono: "Courier New", Courier, monospace;
+  --scene-page: 72rem;
+  --scene-gutter: clamp(.75rem, 3vw, 2rem);
+  --text: var(--scene-ink);
+  --muted: #c7c7c7;
+  --soft: #a6a6a6;
+  --border: var(--scene-rule);
+  --panel: var(--scene-canvas);
+  --cyan: var(--scene-ink);
+  --mint: var(--scene-ink);
+  --amber: var(--scene-ink);
+  --heading: var(--scene-mono);
+  --nav: var(--scene-mono);
+  background: var(--scene-canvas);
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+
+.scene :is(main, .site-footer, .scene-masthead) {
+  width: min(calc(100% - 2 * var(--scene-gutter)), var(--scene-page));
+  margin-inline: auto;
+}
+
+.scene :is(h1, h2) {
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -.055em;
+}
+
+.scene .skip-link:focus {
+  background: var(--scene-canvas);
+}
+
+.scene-masthead {
+  --scene-logo-size: clamp(2.8rem, 10.6vw, 8rem);
+  margin-block-start: var(--scene-gutter);
+  padding: clamp(.85rem, 3vw, 2rem);
+  border: 1px solid var(--scene-rule);
+  border-radius: .45rem;
+  background: var(--scene-canvas);
+  color: var(--scene-ink);
+}
+
+.scene-masthead--compact {
+  --scene-logo-size: clamp(2.8rem, 8.8vw, 5.5rem);
+}
+
+.scene .scene-lockup {
+  display: flex;
+  align-items: center;
+  gap: .3em;
+  width: fit-content;
+  padding-block: .12em .16em;
+  color: inherit;
+  font: 700 var(--scene-logo-size)/.85 var(--scene-mono);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.scene-wordmark {
+  letter-spacing: -.095em;
+}
+
+.scene-wordmark > span {
+  color: #898989;
+  margin-inline-start: .06em;
+}
+
+.scene-region {
+  padding: .16em 0 .16em .8em;
+  border-inline-start: 1px solid #696969;
+  font-size: .28em;
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.scene-masthead-notes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin-block-start: clamp(.65rem, 2.4vw, 1.55rem);
+  padding-block-start: clamp(.7rem, 2vw, 1.1rem);
+  border-block-start: 1px solid var(--scene-rule);
+  font-size: .875rem;
+  line-height: 1.35;
+}
+
+.scene-masthead-notes p span,
+.scene-credit > span {
+  color: var(--soft);
+}
+
+.scene .scene-credit {
+  flex-shrink: 0;
+  padding: .45rem .6rem;
+  border: 1px solid var(--scene-control);
+  color: inherit;
+  font: 700 .75rem/1.25 var(--scene-mono);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.scene .scene-credit:hover {
+  border-color: var(--scene-ink);
+}
+
+.scene-credit > span {
+  display: block;
+  font-weight: 400;
+}
+
+.scene .directory-hero {
+  padding-block: clamp(1.5rem, 3vw, 2.6rem) clamp(1.15rem, 2.4vw, 1.85rem);
+}
+
+.scene .directory-hero h1,
+.scene .profile h1 {
+  font-size: clamp(2.25rem, 5.8vw, 4.15rem);
+  text-shadow: none;
+}
+
+.scene .directory-hero > p:last-child {
+  max-width: 75ch;
+  margin-block-start: .5rem;
+  font-size: 1rem;
+}
+
+.scene :is(.filters, .artist-card, .profile-hero, .profile-section:not(.spotify-section)) {
+  border-radius: .35rem;
+}
+
+.scene .filters {
+  gap: .95rem;
+  padding: clamp(.8rem, 2.4vw, 1.35rem);
+}
+
+.scene .filter-field > label {
+  font-size: .875rem;
+}
+
+.scene :is(input[type="search"], select, button, .categories span, .show-links a, .past-shows summary) {
+  border-color: var(--scene-control);
+  border-radius: .2rem;
+  background: var(--scene-canvas);
+}
+
+.scene input[type="search"]::placeholder {
+  color: var(--soft);
+}
+
+.scene select {
+  appearance: auto;
+  padding-inline-end: .65rem;
+}
+
+.scene :is(button, .categories span, .show-links a) {
+  padding-inline: .85rem;
+  font: 650 .875rem/1.25 system-ui, sans-serif;
+}
+
+.scene :is(button:hover, .categories span:hover, .show-links a:hover, .past-shows summary:hover) {
+  border-color: var(--scene-ink);
+  background: var(--scene-hover);
+}
+
+.scene :is(.categories input:checked + span, .show-links a.show-tickets) {
+  background: var(--scene-selected);
+  border-color: var(--scene-ink);
+  color: var(--scene-ink);
+}
+
+.scene :is(.categories input:checked + span:hover, .show-links a.show-tickets:hover) {
+  background: #404040;
+}
+
+.scene .result-status {
+  margin-block: 1.4rem .7rem;
+  font: 700 .875rem/1.3 var(--scene-mono);
+}
+
+.scene .artist-grid {
+  gap: clamp(.85rem, 2.2vw, 1.5rem);
+}
+
+.scene .artist-card:hover,
+.scene .artist-card:focus-within {
+  border-color: var(--scene-control);
+}
+
+.scene .artist-card .photo-link {
+  border-radius: .3rem .3rem 0 0;
+}
+
+.scene .photo-link:focus-visible {
+  outline-offset: 3px;
+}
+
+.scene .artist-photo {
+  background: #202020;
+}
+
+.scene .photo-fallback {
+  place-items: center;
+  background: #202020;
+  color: #d6d6d6;
+  font-family: var(--scene-mono);
+}
+
+.scene .artist-photo:has(> .artist-image[hidden]) .photo-fallback::before {
+  content: 'Photo unavailable';
+}
+
+.scene .card-body {
+  padding: clamp(.95rem, 2vw, 1.25rem);
+}
+
+.scene .card-body h2 {
+  font-size: clamp(1.5rem, 3vw, 1.95rem);
+}
+
+.scene .card-body h2 a:hover {
+  text-decoration: underline;
+  text-underline-offset: .12em;
+}
+
+.scene .artist-meta {
+  font-size: .875rem;
+}
+
+.scene :is(.genres li, .tavern-mark, .show-ticket-status li) {
+  padding: .15rem .4rem;
+  border: 1px solid var(--scene-rule);
+  border-radius: .15rem;
+  background: transparent;
+  color: var(--muted);
+  font: 400 .8125rem/1.3 var(--scene-mono);
+}
+
+.scene .tavern-mark img {
+  filter: grayscale(1);
+}
+
+.scene .platforms a {
+  border-color: var(--scene-control);
+  border-radius: .2rem;
+  background: transparent;
+}
+
+.scene .platforms a:hover {
+  background: var(--scene-hover);
+  border-color: var(--scene-ink);
+}
+
+.scene .next-show {
+  padding-block-start: .8rem;
+  font-size: .9375rem;
+}
+
+.scene .next-show strong {
+  font: 700 .875rem/1.3 var(--scene-mono);
+  text-transform: uppercase;
+}
+
+.scene .profile {
+  padding-block-start: .65rem;
+}
+
+.scene .back-link {
+  font: 700 .9375rem/1.25 var(--scene-mono);
+  text-underline-offset: .2em;
+}
+
+.scene :is(.profile, #artist-profile, .profile-left) {
+  gap: clamp(.9rem, 2.4vw, 1.5rem);
+}
+
+.scene .profile h2 {
+  font-size: clamp(1.45rem, 3.1vw, 2rem);
+}
+
+.scene .profile-heading {
+  align-content: center;
+}
+
+.scene .profile-section {
+  align-content: start;
+}
+
+.scene .bio {
+  max-width: 65ch;
+}
+
+.scene .spotify {
+  width: 100%;
+}
+
+.scene .site-footer {
+  margin-block-start: clamp(2rem, 5vw, 4rem);
+  font-size: .875rem;
+}
+
+.scene .site-footer nav a {
+  font: 700 .9375rem/1.25 var(--scene-mono);
+  padding-inline: 0;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+@media (max-width: 32rem) {
+  .scene-masthead-notes {
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 23rem) and (max-width: 659px) {
+  .scene .filter-inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scene .filter-field:has(input[type="search"]) {
+    grid-column: 1 / -1;
+  }
+}

@@ -9,6 +9,20 @@ const ticketLabels = {
   sales_ended: 'Ticket sales ended',
 };
 
+const showAttribution = '<p>Shows listed by Treasure Valley Tech Tavern.</p>';
+
+export function showListings(upcoming, past) {
+  if (!upcoming.length && !past.length) return '';
+
+  const upcomingMarkup = upcoming.length
+    ? `<ul class="shows">${upcoming.map(event => showCard(event)).join('')}</ul>` : '';
+  const pastMarkup = past.length
+    ? `<details class="past-shows"><summary>Past shows (${past.length})</summary>
+        <ul class="shows">${past.map(event => showCard(event, { past: true })).join('')}</ul></details>` : '';
+
+  return `<h2>${upcoming.length ? 'Upcoming shows' : 'Show history'}</h2>${showAttribution}${upcomingMarkup}${pastMarkup}`;
+}
+
 export function showTicketDetails(event, { past = false } = {}) {
   if (past || (event.status && event.status !== 'active')) return { url: '', labels: [] };
 

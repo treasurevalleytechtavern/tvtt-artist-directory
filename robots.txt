@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://artist.treasurevalleytechtavern.com/sitemap.xml
+Sitemap: https://scene.treasurevalleytechtavern.com/sitemap.xml

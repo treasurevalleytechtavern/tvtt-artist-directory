@@ -21,14 +21,9 @@ export function matchingArtists(rows, { category, search, genre, upcoming, sort 
     normalized(artist.name).includes(needle) && (!genre || artist.genres.includes(genre)) &&
     (!upcoming || artist.next_show));
   const comparators = {
-    recommended: (a, b) => {
-      if (Number.isInteger(a.recommended_rank) && Number.isInteger(b.recommended_rank)) {
-        return a.recommended_rank - b.recommended_rank || compareName(a, b);
-      }
-      // The original feed sorts clients by private seniority but cannot identify date ties.
-      if (a.part_of_the_tavern || b.part_of_the_tavern) return Number(Boolean(b.part_of_the_tavern)) - Number(Boolean(a.part_of_the_tavern));
-      return (classificationOrder[a.classification] ?? 3) - (classificationOrder[b.classification] ?? 3) || compareName(a, b);
-    },
+    recommended: (a, b) =>
+      (classificationOrder[a.classification] ?? classificationOrder.unclassified) -
+      (classificationOrder[b.classification] ?? classificationOrder.unclassified) || compareName(a, b),
     az: compareName,
     za: (a, b) => compareName(b, a),
     next: (a, b) => (a.next_show ? Date.parse(a.next_show.sort_at) : Infinity) -

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artist Directory | Scene Treasure Valley</title>
+  <meta name="description" content="Explore Treasure Valley artists and the touring artists connected to Idaho’s music scene. Listen to their music and find upcoming shows.">
+  <link rel="canonical" href="https://scene.treasurevalleytechtavern.com/artists/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Artist Directory | Scene Treasure Valley">
+  <meta property="og:description" content="Discover local and touring artists, listen to their music, and find upcoming shows.">
+  <meta property="og:url" content="https://scene.treasurevalleytechtavern.com/artists/">
+  <meta property="og:image" content="https://scene.treasurevalleytechtavern.com/assets/scene-social.png">
+  <meta property="og:image:alt" content="Scene Treasure Valley">
+  <link rel="icon" href="/assets/scene.favicon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/scene.css">
+  <script type="module" src="/assets/directory.mjs"></script>
+</head>
+<body class="scene">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="scene-masthead">
+    <div class="scene-lockup" role="img" aria-label="Scene Treasure Valley">
+      <span class="scene-wordmark">scene<span>.</span></span>
+      <span class="scene-region">Treasure<br>Valley</span>
+    </div>
+    <div class="scene-masthead-notes">
+      <p>For the love of the scene.<br><span>Homegrown in Idaho.</span></p>
+      <a class="scene-credit" href="https://treasurevalleytechtavern.com/"><span>Built by</span>Treasure Valley<br>Tech Tavern</a>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="directory-hero" aria-labelledby="directory-title">
+      <h1 id="directory-title">Artist Directory</h1>
+      <p>Discover local and touring artists, hear their music, and find their next shows.</p>
+    </section>
+    <form id="filters" class="filters" role="search" aria-label="Filter artists" hidden>
+      <fieldset class="categories">
+        <legend class="sr-only">Artist category</legend>
+        <label><input type="radio" name="category" value="all" checked><span>All Artists</span></label>
+        <label><input type="radio" name="category" value="local"><span>Local Artists</span></label>
+        <label><input type="radio" name="category" value="touring"><span>Touring Artists</span></label>
+        <label><input type="radio" name="category" value="tavern"><span>Part of the Tavern</span></label>
+      </fieldset>
+      <div class="filter-inputs">
+        <div class="filter-field"><label for="artist-search">Artist name</label><input id="artist-search" name="search" type="search" placeholder="Search by name"></div>
+        <div class="filter-field"><label for="artist-genre">Genre</label><select id="artist-genre" name="genre"><option value="">All genres</option></select></div>
+        <div class="filter-field"><label for="artist-sort">Sort by</label><select id="artist-sort" name="sort">
+          <option value="recommended">Local artists first</option><option value="az">Artist Name A–Z</option>
+          <option value="za">Artist Name Z–A</option><option value="next">Next Upcoming Show</option>
+          <option value="recent">Recently Added</option>
+        </select></div>
+      </div>
+      <div class="filter-actions">
+        <label class="check"><input name="upcoming" type="checkbox"> Has Upcoming Shows</label>
+        <button type="reset">Reset filters</button>
+      </div>
+    </form>
+    <p id="result-status" class="result-status" role="status">Loading artists…</p>
+    <button id="retry" type="button" hidden>Try again</button>
+    <noscript><p>Enable JavaScript to search the directory.</p></noscript>
+    <div id="artists" class="artist-grid" aria-label="Artists"></div>
+  </main>
+  <footer class="site-footer"><p>Issues? <a href="mailto:issues@treasurevalleytechtavern.com">Send us an email</a></p>
+    <nav aria-label="Footer navigation"><a href="https://treasurevalleytechtavern.com/contact/">Contact</a></nav></footer>
+</body>
+</html>

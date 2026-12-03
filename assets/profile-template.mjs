@@ -1,4 +1,7 @@
-export const directoryUrl = 'https://artist.treasurevalleytechtavern.com/';
+const siteUrl = 'https://scene.treasurevalleytechtavern.com/';
+const directoryPath = 'artists/';
+export const directoryUrl = siteUrl + directoryPath;
+export const artistPagePath = slug => `${directoryPath}${slug}/index.html`;
 const tvtt = 'Treasure Valley Tech Tavern';
 const designationText = 'These artists work directly with Treasure Valley Tech Tavern for digital support.';
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -44,12 +47,12 @@ function artistLinks(artist) {
 export function artistLinkMarkup(artist) {
   const links = artistLinks(artist);
   return links.length ? `<ul class="platforms">${links.map(({url, label, icon}) =>
-    `<li><a href="${escapeHtml(url)}"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="./assets/icons.svg#${icon}"></use></svg><span>${label}</span></a></li>`).join('')}</ul>` : '';
+    `<li><a href="${escapeHtml(url)}"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/assets/icons.svg#${icon}"></use></svg><span>${label}</span></a></li>`).join('')}</ul>` : '';
 }
 
 export function designation(artist) {
   return artist.part_of_the_tavern ? `<span class="tavern-mark" title="${designationText}">
-    <img src="./assets/tvtt-circle-logo.png" alt="" width="20" height="20">Part of the Tavern<span class="sr-only">. ${designationText}</span></span>` : '';
+    <img src="/assets/tvtt-circle-logo.png" alt="" width="20" height="20">Part of the Tavern<span class="sr-only">. ${designationText}</span></span>` : '';
 }
 
 export function photo(artist, { eager = false } = {}) {
@@ -96,11 +99,11 @@ export function profileContent(artist) {
     ${spotifyArtistSection(artist)}`;
 }
 
-function siteHeader(slug) {
-  return `<a class="skip-link" href="./${slug}/#main">Skip to content</a>
+function siteHeader() {
+  return `<a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header"><div class="site-header-inner">
-    <a href="https://treasurevalleytechtavern.com/" class="site-logo"><img src="./assets/tvtt-circle-logo.png" alt="${tvtt}" width="60" height="60"></a>
-    <nav aria-label="Main navigation"><a href="./">Artist Directory</a><a href="https://treasurevalleytechtavern.com/">Home</a></nav>
+    <a href="https://treasurevalleytechtavern.com/" class="site-logo"><img src="/assets/tvtt-circle-logo.png" alt="${tvtt}" width="60" height="60"></a>
+    <nav aria-label="Main navigation"><a href="../">Artist Directory</a><a href="https://treasurevalleytechtavern.com/">Home</a></nav>
   </div></header>`;
 }
 
@@ -129,24 +132,23 @@ export function renderArtistPage(artist) {
   const title = escapeHtml(`${artist.name} | ${tvtt} Artist Directory`);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<base href="../">
 <title>${title}</title><meta name="description" content="${escapeHtml(excerpt)}">
 <link rel="canonical" href="${canonical}">
 <meta property="og:type" content="profile"><meta property="og:title" content="${title}">
 <meta property="og:description" content="${escapeHtml(excerpt)}"><meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${escapeHtml(image || directoryUrl + 'assets/tvtt-circle-logo.png')}">
+<meta property="og:image" content="${escapeHtml(image || siteUrl + 'assets/tvtt-circle-logo.png')}">
 <meta property="og:image:alt" content="${escapeHtml(image ? artist.name : tvtt)}">
-<link rel="icon" href="./assets/favicon-tvtt.png"><link rel="stylesheet" href="./assets/site.css">
+<link rel="icon" href="/assets/scene.favicon.png" type="image/png"><link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
-</head><body>${siteHeader(artist.slug)}
+</head><body>${siteHeader()}
 <main id="main" class="profile" data-artist-id="${escapeHtml(artist.id)}" data-artist-slug="${escapeHtml(artist.slug)}">
-<a href="./" class="back-link">Back to Artist Directory</a>
+<a href="../" class="back-link">Back to Artist Directory</a>
 <div id="artist-profile">${profileContent(artist)}</div>
-<section id="artist-shows" class="profile-section"><h2>Upcoming shows</h2>
+<section id="artist-shows" class="profile-section"><h2>Shows</h2>
 <p>Shows listed by Treasure Valley Tech Tavern.</p><p role="status">Checking for upcoming shows…</p>
 <noscript>Enable JavaScript to see show listings.</noscript></section>
 </main>${siteFooter()}
-<script type="module" src="./assets/profile.mjs"></script></body></html>
+<script type="module" src="/assets/profile.mjs"></script></body></html>
 `;
 }
 

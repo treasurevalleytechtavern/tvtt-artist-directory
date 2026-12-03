@@ -1,19 +1,43 @@
-# TVTT Artist Directory
+# Scene Treasure Valley
 
-Static GitHub Pages site for [artist.treasurevalleytechtavern.com](https://artist.treasurevalleytechtavern.com/). TVTT Core supplies the directory cards, artist profile refreshes and shows. The Control Room reserves profile URLs, generates HTML and records upload confirmations.
+Scene is an independent community resource for Treasure Valley music, built by Treasure Valley Tech Tavern. The [Artist Directory](https://scene.treasurevalleytechtavern.com/artists/) runs on GitHub Pages. TVTT Core supplies the directory cards, artist profile refreshes and shows. The Control Room reserves profile URLs, generates HTML and records upload confirmations.
 
 ## One-time setup
 
 1. In the TVTT Core Supabase SQL Editor, run the unapplied Artist Directory migrations from the `tvtt-control-room` checkout in order: `20261201000600_tvtt_artist_directory.sql` for the directory and `20261201000700_tvtt_artist_directory_tickets.sql` for next-show tickets and admission status. The first migration starts with zero artists included. Existing access policies stay in place.
 2. Start the updated Control Room. For a hosted Control Room, deploy its updated static build. The directory uses the TVTT Core browser publishable key in `assets/config.mjs`.
-3. In this GitHub repository, open **Settings → Pages**. Choose **Deploy from a branch**, then **main / (root)**. Verify the domain in GitHub. In the repository’s Pages settings, save `artist.treasurevalleytechtavern.com` as the custom domain. Then add the DNS CNAME `artist` pointing to `treasurevalleytechtavern.github.io`. Enable **Enforce HTTPS** when available. GitHub adds the repository’s `CNAME` file when the domain is saved. [GitHub Pages custom domains](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
+3. GitHub Pages deploys from **main / (root)** in `treasurevalleytechtavern/tvtt-scene`. The root `CNAME` specifies `scene.treasurevalleytechtavern.com`. The directory entry point is `artists/index.html`, and shared files are served from `/assets/`.
+
+## Scene homepage
+
+`index.html` is the homepage. Serve the repository root to preview it on a static server. Use `assets/home.css` for homepage visuals and `assets/home-data.mjs` for the public feed integration. The homepage uses the same brand assets and artist profile destinations as the directory.
+
+- **Search** uses the published artist directory and the same upcoming event and lineup feeds as the board. Venue results currently come from the upcoming local shows and open the first listed show for the venue. A standalone venue directory needs the public venue feed and deployed venue profile URLs. Show results and flyers open the corresponding listing on this homepage. A dedicated show page would need a published URL.
+- **Happening Here** uses the published events for the existing `treasure-valley-tech-tavern` website slug, with published lineups and ticket links joined by publication ID. It sorts active public music event types by date and start time in Mountain time. The location check uses venue city and state in `home-data.mjs`, or an explicit Treasure Valley venue region. Add new in-area municipality spellings there if the registry uses them. Shows without a supported venue location are omitted.
+- **On the Wall** opens on the earliest featured show with an approved flyer. With no featured flyer, it opens on the earliest show with both a flyer and an available public ticket link, then falls back to the earliest flyer if needed. Rotation follows chronological order from that starting point. The wall fills automatically as eligible events gain public flyer assets. It preserves proportions and pauses automatic rotation when offscreen, during interaction, or by default for visitors who prefer reduced motion.
+- **Polaroid photos** are chosen at random on each load from published artist profile images, local profile images in `published_venues`, and approved photos for upcoming local shows. The Shows card falls back to a randomly selected approved show flyer and fits it inside the frame without cropping. Each card keeps its placeholder if its feed has no usable images. An image placed directly in the card takes precedence over the rotation.
+- **Footer** links About scene. to the homepage copy, Suggest an update to the contribution prompt, and Contact to the existing contact page. The contribution prompt uses the existing public issues email. Scene etiquette is marked as planned until it has a real destination.
+- Keep the root homepage URL in `sitemap.xml` when replacing it with an artist sitemap export.
+
+### Original assets to supply
+
+| Asset | Suggested delivery |
+| --- | --- |
+| Artists photo | Square crop or a crop-friendly original, at least 1000 × 1000 px. Use an artist portrait or band photo. |
+| Venues photo | Square crop or a crop-friendly original, at least 1000 × 1000 px. Use a recognizable local venue. |
+| Shows photo | Square crop or a crop-friendly original, at least 1000 × 1000 px. Use a live performance or audience photo. |
+| Torn white paper | Optional straight-on scan, about 2000 px wide. Supply a transparent PNG to preserve the actual torn edges or a seamless grayscale scan for the paper surface. |
+| Transparent tape | Optional transparent PNG, roughly 1000 × 220 px, with real torn ends, wrinkles and fingerprints visible against transparency. |
+| Event flyers | Publish the original full flyer on the event. Portrait, square and landscape formats all work. Supply accessible alt text with the asset when available. |
+
+For each Polaroid, place a WebP or JPEG in `assets/home/` and replace the placeholder label inside the corresponding `.home-photo` with an `<img>` using that file. These images are decorative because each linked card already has a text label. A seamless paper scan can be assigned to `--home-paper-texture` in `home.css`; a full transparent cutout can replace the paper pseudo-element’s background and clip path. Assign a tape scan to `--home-tape-texture` and remove the CSS tape layers and clip path if the scan already includes its edges and transparency.
 
 ## Publish an artist
 
 1. In Control Room, open **Artists**, select the artist, and expand **TVTT Artist Directory**. Set the registry status to **Active**. Review the public biography, short description, photo and links. Set the region to **Treasure Valley** for a local artist and use the artist’s actual home region when known.
 2. Check **Include in TVTT Artist Directory**, review the slug and choose **Save inclusion**. The first save reserves that path for the artist.
-3. For eligible directly linked managed artist organizations, approve **Part of the Tavern** if authorized for public display. Enter the actual client relationship start date if known. Without a date, that relationship sorts after dated relationships in its group and ties sort alphabetically.
-4. Choose **Generate artist HTML**, then **Download index.html**. In this repository, commit it as the path shown in Control Room, such as `oathbound/index.html`.
+3. For eligible directly linked managed artist organizations, approve **Part of the Tavern** if authorized for public display. Enter the actual client relationship start date if known.
+4. Choose **Generate artist HTML**, then **Download index.html**. In this repository, commit it as the path shown in Control Room, such as `artists/oathbound/index.html`.
 5. After GitHub Pages deploys, open the public URL and verify the page. Choose **Confirm page is published** in Control Room. Choose **Download sitemap.xml** and replace the file at this repository’s root.
 
 The generated page contains a searchable static profile. The deployed page refreshes public artist fields and shows by artist ID. The show list stays empty until TVTT Core has an approved, announced event and website publication with the artist confirmed on the lineup. Past events need existing website publication history. The Control Room content preview shows the profile fields and links before upload.
@@ -33,12 +57,26 @@ Set the event's **Event information URL** or **Facebook event URL** to add **Vie
 
 ## Shared code and future publishing
 
-`assets/artist-sort-v1.mjs` pins the shared TVTT artist-name comparator alongside the GitHub Pages assets. It ignores case, decorative punctuation, and a leading standalone A, An, or The. The Recommended sort uses the feed's priority rank before comparing names, so client seniority stays private and takes precedence. Migration `20261202000200_tvtt_artist_directory_sort_rank.sql` supplies that rank. With an older feed, the directory retains the server's client order and applies the comparator within the remaining Recommended groups.
+`assets/artist-sort-v1.mjs` pins the shared TVTT artist-name comparator alongside the GitHub Pages assets. It ignores case, decorative punctuation, and a leading standalone A, An, or The. The default **Local artists first** sort uses the public feed’s locality classification in this order: local, touring, unclassified. Each group uses the shared name comparator. **Part of the Tavern** remains a designation and a filter. The sort works with either version of the public feed.
 
-`assets/profile-template.mjs` exports the profile HTML and sitemap generators as pure JavaScript functions and also provides the browser rendering helpers. Update the Control Room’s `profile-template.mjs` copy when this source changes. CSS, icon assets, and live data modules are shared by all deployed pages.
+`assets/profile-template.mjs` exports the profile HTML and sitemap generators as pure JavaScript functions and also provides the browser rendering helpers. Update the Control Room’s `profile-template.mjs` copy when this source changes. See the reference profile below for the future Scene shell update.
+
+### Scene design and generator handoff
+
+[Far From Giants](artists/far-from-giants/index.html) is the reference for the next Control Room HTML generator update. The directory and reference profile load the same shared resources directly from the site root:
+
+- `/assets/site.css` provides the existing grid, accessibility utilities, and artist and show components. Load `/assets/scene.css` after it and add `class="scene"` to the body to opt into black surfaces, white and gray text, and the shared typography, masthead and component styles. New directory and venue pages can reuse this shell.
+- Use `<link rel="icon" href="/assets/scene.favicon.png" type="image/png">` on Scene pages. `/assets/scene-social.png` is the directory’s social preview and can serve as the fallback preview for Scene pages without a photo. Keep artist images as the profile preview when available.
+- Emit the skip link, then the static `.scene-masthead` markup shown in the reference. The compact modifier is for detail pages. Keep `.scene-wordmark` and `.scene-region` as siblings inside `.scene-lockup`, with the period in its own span and a line break inside the region. The stylesheet handles scaling, the separator and the mobile layout. The profile lockup and back link point to `/artists/`. Keep the tagline and linked creator credit in `.scene-masthead-notes`.
+- Emit `main#main.profile` with `tabindex="-1"`, `data-artist-id` and `data-artist-slug`. Keep the static artist markup inside `#artist-profile`, with `.profile-hero`, optional biography and optional lazy Spotify section as direct children. Emit `#artist-shows.profile-section` as a sibling of `#artist-profile` inside main. The shared `/assets/profile.mjs` module refreshes public data and arranges the show listings after fetching.
+- Keep the profile’s description, canonical URL, Open Graph fields and JSON-LD in the head. Use `Artist Name | Scene Treasure Valley` for the page and Open Graph titles. Preserve the asset paths rooted at `/assets/` and the generated paths at `artists/<slug>/index.html`. Serve the repo root when previewing locally so the paths match GitHub Pages.
+
+Far From Giants uses the new shell in its checked-in HTML. The existing generator still emits the legacy shell, so regenerating the reference with it would overwrite the redesign. After approval, apply the shell in Control Room and compare generated output against the reference before regenerating the other profiles.
 
 `assets/show-card.mjs` exports the show card and its ticket controls separately. Other TVTT sites can reuse them with their public show feed. Pass a publication-filtered `ticket_url`, public `status`, `admission_type`, and `ticket_status`, and set `past: true` for archived listings.
 
-A future GitHub Actions workflow can use the same generators. Fetch approved records through a publisher-scoped credential kept in GitHub Actions secrets, generate the approved profiles and sitemap, and remove obsolete pages using a manifest of previously generated paths. Confirm newly deployed pages after Pages succeeds. Start with `workflow_dispatch` and add a Sunday night schedule using `America/Boise` when ready. [GitHub Actions schedule syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onschedule)
+Artist profiles use its `showListings(upcoming, past)` renderer. Future venue profiles can pass their own public show lists to the same renderer after a successful fetch. Include the **Upcoming shows** heading only when the upcoming list has entries. An archive on its own appears under **Show history**. Omit the entire section when the renderer returns an empty string and keep a separate message for network errors.
+
+A future GitHub Actions workflow can use the same generators. Fetch approved records through a publisher-scoped credential kept in GitHub Actions secrets, write each profile to the repository-relative path returned by `artistPagePath(slug)`, write `sitemap.xml` at the repository root, and remove obsolete pages using a manifest of previously generated paths. Confirm newly deployed pages after Pages succeeds. Start with `workflow_dispatch` and add a Sunday night schedule using `America/Boise` when ready. [GitHub Actions schedule syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onschedule)
 
 Platform icons are from [Simple Icons](https://simpleicons.org/). The license is included in `assets/simple-icons-LICENSE.md`.

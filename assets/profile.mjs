@@ -1,7 +1,7 @@
 import { readDirectory } from './api.mjs';
 import { profileContent } from './profile-template.mjs';
 import { usePhotoFallback } from './presentation.mjs';
-import { showCard } from './show-card.mjs';
+import { showListings } from './show-card.mjs';
 
 const main = document.querySelector('#main');
 const profile = document.querySelector('#artist-profile');
@@ -10,7 +10,7 @@ shows.id = 'artist-shows';
 shows.classList.add('profile-section');
 // Keep the live show container outside the subtree during profile refresh.
 if (shows.parentElement !== main) main.append(shows);
-const heading = '<h2>Upcoming shows</h2><p>Shows listed by Treasure Valley Tech Tavern.</p>';
+const heading = '<h2>Shows</h2><p>Shows listed by Treasure Valley Tech Tavern.</p>';
 if (!shows.firstElementChild) shows.innerHTML = heading + '<p role="status">Checking for upcoming shows…</p>';
 
 function arrangeProfile() {
@@ -52,11 +52,9 @@ try {
         profile.replaceChildren(template.content);
       }
     }
-    shows.innerHTML = heading + (artist.upcoming.length
-      ? `<ul class="shows">${artist.upcoming.map(event => showCard(event)).join('')}</ul>`
-      : '<p>No upcoming shows currently listed.</p>') + (artist.past.length
-      ? `<details class="past-shows"><summary>Past shows (${artist.past.length})</summary>
-        <ul class="shows">${artist.past.map(event => showCard(event, { past: true })).join('')}</ul></details>` : '');
+    const listings = showListings(artist.upcoming, artist.past);
+    if (listings) shows.innerHTML = listings;
+    else shows.remove();
   } else {
     profile.innerHTML = '<h1>Artist page unavailable</h1><p>Browse the Artist Directory to discover other artists.</p>';
     shows.remove();
