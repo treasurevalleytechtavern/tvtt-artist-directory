@@ -16,6 +16,14 @@ export async function readVenueDirectory(targetVenue = '') {
 export const venueHref = venue => venue.profileSlug
   ? `/venues/${venue.profileSlug}/` : `/venues/#venue-${venue.slug}`;
 
+export function venueDirections(venue) {
+  if (!venue.address_line_1?.trim()) return null;
+  const locality = [venue.city, venue.region].filter(Boolean).join(', ');
+  const cityLine = [locality, venue.postal_code].filter(Boolean).join(' ');
+  const address = [venue.address_line_1, venue.address_line_2, cityLine, venue.country].filter(Boolean).join(', ');
+  return { address, href: 'https://www.google.com/maps/dir/?' + new URLSearchParams({ api: '1', destination: address }) };
+}
+
 export async function readVenueListings(events = []) {
   const [published, confirmed] = await Promise.allSettled([readPublishedVenues(), readVenueDirectory()]);
   const venues = new Map();

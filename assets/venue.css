@@ -61,10 +61,18 @@
   gap: var(--venue-gap);
 }
 
+.venue-details-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  gap: var(--venue-gap);
+}
+
 .venue-photo { margin: 0; min-width: 0; border: 1px solid var(--scene-rule); }
 .venue-photo :is(img, video) { display: block; width: 100%; height: auto; }
 .venue-photo figcaption { padding: .55rem .7rem; color: var(--muted); font-size: .85rem; }
-.venue-intro .venue-photo img { aspect-ratio: 5 / 4; object-fit: cover; }
+.venue-intro .venue-photo img { aspect-ratio: 5 / 4; object-fit: cover; object-position: center top; }
+.venue-feature .venue-photo img { aspect-ratio: 4 / 3; object-fit: cover; object-position: center top; }
 .venue-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
 .venue-gallery:empty { display: none; }
 .venue-gallery .venue-photo img { aspect-ratio: 4 / 5; object-fit: cover; }

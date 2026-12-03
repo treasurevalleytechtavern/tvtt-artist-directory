@@ -1,5 +1,5 @@
 import { readLocalShows, searchKey } from './home-data.mjs';
-import { readVenueListings, venueHref } from './venue-data.mjs';
+import { readVenueListings, venueDirections, venueHref } from './venue-data.mjs';
 import { escapeHtml, photo, publicUrl } from './profile-template.mjs';
 import { showDate, usePhotoFallback } from './presentation.mjs';
 
@@ -13,6 +13,7 @@ let venues = [];
 function card(venue) {
   const next = venue.nextShow;
   const place = [venue.city, venue.region].filter(Boolean).join(', ');
+  const directions = venueDirections(venue);
   const website = publicUrl(venue.website_url);
   const name = escapeHtml(venue.name);
   const image = photo(venue);
@@ -20,7 +21,8 @@ function card(venue) {
     ${venue.profileSlug ? `<a class="photo-link" href="${venueHref(venue)}" aria-label="Venue profile for ${name}">${image}</a>` : image}
     <div class="card-body">
       <h2>${venue.profileSlug ? `<a href="${venueHref(venue)}">${name}</a>` : name}</h2>
-      ${place ? `<p class="artist-meta">${escapeHtml(place)}</p>` : ''}
+      ${directions ? `<p class="artist-meta"><a href="${escapeHtml(directions.href)}">${escapeHtml(directions.address)}</a></p>`
+        : place ? `<p class="artist-meta">${escapeHtml(place)}</p>` : ''}
       ${venue.short_description ? `<p>${escapeHtml(venue.short_description)}</p>` : ''}
       ${website ? `<a href="${escapeHtml(website)}">Official website</a>` : ''}
       ${venue.source ? `<small>Photo via <a href="${venue.source.source}">${venue.source.credit}</a></small>` : ''}
@@ -32,7 +34,7 @@ function card(venue) {
 
 function render() {
   const needle = searchKey(input.value);
-  const matches = venues.filter(venue => searchKey([venue.name, venue.city, venue.region].join(' ')).includes(needle));
+  const matches = venues.filter(venue => searchKey([venue.name, venue.city, venue.region, venue.address_line_1].join(' ')).includes(needle));
   list.innerHTML = matches.map(card).join('');
   status.textContent = matches.length ? `${matches.length} ${matches.length === 1 ? 'venue' : 'venues'}`
     : venues.length ? 'No venues match this search.' : 'No venues have been published yet.';

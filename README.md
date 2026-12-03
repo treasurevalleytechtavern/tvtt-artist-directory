@@ -24,7 +24,7 @@ Scene is an independent community resource for Treasure Valley music, built by T
 
 `/venues/` combines confirmed venue profiles, local rows from `published_venues`, and venues hosting eligible upcoming shows. The Shredder’s uploaded profile is linked by venue ID while its Control Room confirmation is pending. Its upcoming shows come from the TVTT and Shredder website publications, matched by venue ID. Scene lists each event once and keeps the homepage scoped to the TVTT event feed. A public registry photo takes precedence over the credited fallback in `assets/listing-sources.mjs`.
 
-The Shredder profile uses `assets/venue.css` for the split introduction, editorial sections, gallery, venue facts and date-badge show cards. When exporting published venue media, include the main `.venue-photo` inside `.venue-intro.venue-intro-with-image`, feature photos alongside the section copy inside `.venue-feature`, and supporting photo or video figures inside `.venue-gallery`. Omit the figure when no public media is available for its position. Empty galleries stay hidden.
+The Control Room venue generator exports the same Scene layout used on The Shredder profile. It loads `assets/venue.css` and the shared `/assets/venue-profile.mjs` calendar renderer. Photo position 1 is the main photo. Position 2 appears beside the first editorial section when that section exists. The remaining photos follow in position order in the gallery. Editorial sections two and three share a row when space allows. The Home, Venues, and Artists menu and the clickable street address are included in every export.
 
 ### Original assets to supply
 

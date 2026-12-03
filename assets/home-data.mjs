@@ -76,7 +76,7 @@ async function readPublished(view, filters, { websiteScoped = true } = {}) {
 
 export function readPublishedVenues() {
   return readPublished('published_venues', {
-    select: 'venue_id,name,slug,city,region,country,region_name,short_description,website_url,profile_image_url',
+    select: 'venue_id,name,slug,address_line_1,address_line_2,city,region,postal_code,country,short_description,website_url,profile_image_url',
     order: 'venue_id.asc'
   }, { websiteScoped: false });
 }

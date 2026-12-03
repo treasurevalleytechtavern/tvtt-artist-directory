@@ -52,6 +52,22 @@ function addVenuePhoto(venue) {
   loadPhoto();
 }
 
+function loadVenuePhotos(venue) {
+  addVenuePhoto(venue);
+  for (const image of profile.querySelectorAll('.venue-photo img')) {
+    const removePhoto = () => {
+      const intro = image.closest('.venue-intro');
+      image.closest('.venue-photo').remove();
+      if (intro) {
+        intro.classList.remove('venue-intro-with-image');
+        addVenuePhoto(venue);
+      }
+    };
+    if (image.complete && !image.naturalWidth) removePhoto();
+    else image.addEventListener('error', removePhoto, { once: true });
+  }
+}
+
 async function upcomingAtVenue(confirmed) {
   let events;
   try {
@@ -106,7 +122,7 @@ try {
     profile.replaceChildren(heading);
     shows.remove();
   } else {
-    addVenuePhoto(publicVenue);
+    loadVenuePhotos(publicVenue);
     const upcoming = await upcomingAtVenue(venue?.upcoming ?? []);
     if (upcoming.length) {
       list.innerHTML = `<ul class="shows venue-show-list">${upcoming.map(venueShowCard).join('')}</ul>`;
