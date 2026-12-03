@@ -97,26 +97,32 @@ export async function readLocalShows(now = new Date()) {
 }
 
 function publishedImageUrl(asset) {
-  if (asset.mime_type && !/^image\//i.test(asset.mime_type)) return '';
-  const external = publicUrl(asset.external_url);
-  if (external) return external;
-  const path = asset.storage_path?.split('/');
-  if (asset.storage_bucket !== 'public-media' || !path?.every(part => part && part !== '..' && part !== '.')) return '';
-  return projectUrl + '/storage/v1/object/public/public-media/' + path.map(encodeURIComponent).join('/');
+  const mimeType = asset.mime_type?.toLowerCase();
+  if (mimeType && mimeType !== 'application/octet-stream' && !mimeType.startsWith('image/')) return '';
+
+  let url = publicUrl(asset.external_url);
+  if (!url) {
+    const path = asset.storage_path?.split('/');
+    if (asset.storage_bucket !== 'public-media' || !path?.every(part => part && part !== '..' && part !== '.')) return '';
+    url = projectUrl + '/storage/v1/object/public/public-media/' + path.map(encodeURIComponent).join('/');
+  }
+  if (mimeType?.startsWith('image/') ||
+      /\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/i.test(new URL(url).pathname) ||
+      ['flyer', 'photo', 'social_graphic', 'logo', 'release_artwork'].includes(asset.asset_type)) return url;
+  return '';
 }
 
 export async function readShowExtras(events) {
   const ids = events.map(event => event.publication_id).filter(validSlug);
-  const extras = new Map(ids.map(id => [id, { artists: [], flyer: null, photo: null, ticket: '' }]));
+  const extras = new Map(ids.map(id => [id, { artists: [], artwork: [], ticket: '' }]));
   const failures = new Set();
   const feeds = [
     ['lineups', 'published_event_artists', { select: 'publication_id,artist_id,artist_name,billing_order', order: 'publication_id.asc,billing_order.asc.nullslast,artist_id.asc' },
       (record, row) => { if (row.artist_name && !record.artists.includes(row.artist_name)) record.artists.push(row.artist_name); }],
-    ['artwork', 'published_event_assets', { asset_type: 'in.(flyer,photo)', order: 'publication_id.asc,is_website_override.desc,is_primary.desc,display_order.asc.nullslast,asset_id.asc' },
+    ['artwork', 'published_event_assets', { order: 'publication_id.asc,is_website_override.desc,is_primary.desc,display_order.asc.nullslast,asset_id.asc' },
       (record, row) => {
-        if (row.asset_type !== 'flyer' && row.asset_type !== 'photo') return;
         const url = publishedImageUrl(row);
-        if (url && !record[row.asset_type]) record[row.asset_type] = { url, alt: row.alt_text };
+        if (url) record.artwork.push({ url, alt: row.alt_text, type: row.asset_type });
       }],
     ['tickets', 'published_ticket_links', { select: 'publication_id,ticket_link_id,ticket_url,is_primary,display_order', order: 'publication_id.asc,is_primary.desc,display_order.asc.nullslast,ticket_link_id.asc' },
       (record, row) => { record.ticket ||= publicUrl(row.ticket_url); }]

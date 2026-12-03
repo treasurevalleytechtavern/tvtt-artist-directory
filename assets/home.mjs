@@ -120,14 +120,14 @@ function fillRandomPhoto(selector, urls, fallbackUrls = []) {
   loadNext();
 }
 
-function firstFlyerPosition(queue) {
+function firstWallPosition(queue) {
   const featured = queue.findIndex(({ event }) => event.is_featured);
   if (featured !== -1) return featured;
   const ticketed = queue.findIndex(({ ticket }) => ticket);
   return ticketed === -1 ? 0 : ticketed;
 }
 
-function startFlyers(queue) {
+function startWall(queue) {
   const status = get('wall-status');
   const image = get('flyer-image');
   const link = get('flyer-link');
@@ -139,7 +139,7 @@ function startFlyers(queue) {
   const announcement = get('flyer-announcement');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = reduce.matches;
-  let position = firstFlyerPosition(queue);
+  let position = firstWallPosition(queue);
   let displayed = false;
   let visible = false;
   let timer;
@@ -159,18 +159,18 @@ function startFlyers(queue) {
     controls.hidden = queue.length < 2;
     status.hidden = Boolean(item);
     if (!item) {
-      status.textContent = 'No upcoming flyers are available right now.';
+      status.textContent = 'No images are available for upcoming shows.';
       clearTimeout(timer);
       return;
     }
-    const { event, flyer } = item;
+    const { event, artwork: [art] } = item;
     link.href = details.href = showLink(event);
     if (item.ticket) tickets.href = item.ticket;
     else tickets.removeAttribute('href');
-    image.alt = flyer.alt || `Show flyer for ${event.event_name}`;
-    image.src = flyer.url;
+    image.alt = art.alt || `${art.type === 'flyer' ? 'Flyer' : 'Show image'} for ${event.event_name}`;
+    image.src = art.url;
     caption.textContent = `${event.event_name} · ${showDate(event)}`;
-    if (announce) announcement.textContent = `Flyer ${position + 1} of ${queue.length}. ${caption.textContent}`;
+    if (announce) announcement.textContent = `Show ${position + 1} of ${queue.length}. ${caption.textContent}`;
     pause.textContent = paused ? 'Play' : 'Pause';
     schedule();
   }
@@ -184,8 +184,15 @@ function startFlyers(queue) {
   image.addEventListener('load', () => { displayed = true; });
   image.addEventListener('error', () => {
     if (!queue.length) return;
+    const current = queue[position];
+    const failedUrl = current.artwork[0].url;
+    current.artwork = current.artwork.filter(art => art.url !== failedUrl);
+    if (current.artwork.length) {
+      render();
+      return;
+    }
     queue.splice(position, 1);
-    position = displayed ? position % (queue.length || 1) : firstFlyerPosition(queue);
+    position = displayed ? position % (queue.length || 1) : firstWallPosition(queue);
     const restoreFocus = queue.length < 2 && controls.contains(document.activeElement);
     render();
     if (restoreFocus && queue.length) details.focus();
@@ -251,23 +258,25 @@ async function loadShows() {
     sources.Show = sources.Venue = 'ready';
     openShowFromLink();
 
-    const flyers = events.flatMap(event => {
-      const { flyer, ticket } = extras.get(event.publication_id) ?? {};
-      if (!flyer) return [];
+    const wall = events.flatMap(event => {
+      const { artwork, ticket } = extras.get(event.publication_id) ?? {};
+      if (!artwork?.length) return [];
+      const flyers = artwork.filter(art => art.type === 'flyer');
+      const otherImages = artwork.filter(art => art.type !== 'flyer');
       const { url } = showTicketDetails({ ...event, ticket_url: ticket });
-      return [{ event, flyer, ticket: url }];
+      return [{ event, artwork: [...flyers, ...otherImages], ticket: url }];
     });
     fillRandomPhoto('.home-photo--shows',
-      events.map(event => extras.get(event.publication_id)?.photo?.url),
-      flyers.map(({ flyer }) => flyer.url));
-    if (flyers.length) startFlyers(flyers);
+      wall.flatMap(({ artwork }) => artwork.filter(art => art.type === 'photo').map(art => art.url)),
+      wall.flatMap(({ artwork }) => artwork.map(art => art.url)));
+    if (wall.length) startWall(wall);
     else wallStatus.textContent = failures.has('artwork')
-      ? 'Flyers are temporarily unavailable.'
-      : 'No upcoming flyers are available right now.';
+      ? 'Show images are temporarily unavailable.'
+      : 'No images are available for upcoming shows.';
   } catch {
     sources.Show = sources.Venue = 'error';
     showsStatus.textContent = 'Upcoming shows are temporarily unavailable.';
-    wallStatus.textContent = 'Flyers are temporarily unavailable.';
+    wallStatus.textContent = 'Show images are temporarily unavailable.';
     get('venues-status').textContent = 'Venues are temporarily unavailable.';
   }
   renderSearch();
