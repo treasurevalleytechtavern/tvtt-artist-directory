@@ -106,11 +106,13 @@ function publishedAssetUrl(asset) {
 
 export async function readShowExtras(events) {
   const ids = events.map(event => event.publication_id).filter(validSlug);
-  const extras = new Map(ids.map(id => [id, { artists: [], artwork: [], attachment: '', source: '', ticket: '' }]));
+  const extras = new Map(ids.map(id => [id, { artists: [], genres: [], artwork: [], attachment: '', source: '', ticket: '' }]));
   const failures = new Set();
   const feeds = [
     ['lineups', 'published_event_artists', { select: 'publication_id,artist_id,artist_name,billing_order', order: 'publication_id.asc,billing_order.asc.nullslast,artist_id.asc' },
       (record, row) => { if (row.artist_name && !record.artists.includes(row.artist_name)) record.artists.push(row.artist_name); }],
+    ['genres', 'published_event_genres', { select: 'publication_id,genre_name', order: 'publication_id.asc,genre_id.asc' },
+      (record, row) => { if (row.genre_name) record.genres.push(row.genre_name); }],
     ['artwork', 'published_event_assets', { order: 'publication_id.asc,is_website_override.desc,is_primary.desc,display_order.asc.nullslast,asset_id.asc' },
       (record, row) => {
         const url = publishedAssetUrl(row);

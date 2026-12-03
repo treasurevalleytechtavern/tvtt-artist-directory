@@ -267,9 +267,12 @@ async function loadShows(schedule) {
     showsStatus.hidden = Boolean(events.length) && !failures.has('lineups');
     showsStatus.textContent = events.length ? 'Some lineups are temporarily unavailable.' : 'No upcoming local shows are listed.';
 
-    index.Show = events.map(event => result('Show', event.event_name, showLink(event),
-      [showDate(event), event.venue_name].filter(Boolean).join(' · '),
-      [event.venue_city, ...(extras.get(event.publication_id)?.artists ?? [])].join(' ')));
+    index.Show = events.map(event => {
+      const { artists = [], genres = [] } = extras.get(event.publication_id) ?? {};
+      return result('Show', event.event_name, showLink(event),
+        [showDate(event), event.venue_name].filter(Boolean).join(' · '),
+        [event.venue_city, ...artists, ...genres].join(' '));
+    });
     sources.Show = 'ready';
     openShowFromLink();
 
