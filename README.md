@@ -24,6 +24,8 @@ Scene is an independent community resource for Treasure Valley music, built by T
 
 `/venues/` combines confirmed venue profiles, local rows from `published_venues`, and venues hosting eligible upcoming shows. The Shredder’s uploaded profile is linked by venue ID while its Control Room confirmation is pending. Its page can show the same public events as the homepage by venue ID. Once the dedicated venue feed confirms the profile, it supplies the venue’s upcoming shows. A public registry photo takes precedence over the credited fallback in `assets/listing-sources.mjs`.
 
+The Shredder profile uses `assets/venue.css` for the split introduction, editorial sections, gallery, venue facts and date-badge show cards. When exporting published venue media, include the main `.venue-photo` inside `.venue-intro.venue-intro-with-image`, feature photos alongside the section copy inside `.venue-feature`, and supporting photo or video figures inside `.venue-gallery`. Omit the figure when no public media is available for its position. Empty galleries stay hidden.
+
 ### Original assets to supply
 
 | Asset | Suggested delivery |

@@ -19,7 +19,7 @@ const musicTypes = new Set(['concert', 'festival', 'karaoke', 'dj_night', 'open_
 const eventFields = [
   'event_id', 'publication_id', 'event_name', 'event_slug', 'event_type', 'status', 'event_date', 'doors_time', 'show_time',
   'venue_id', 'venue_name', 'venue_slug', 'venue_city', 'venue_region', 'venue_country', 'short_description', 'description',
-  'admission_type', 'ticket_status',
+  'admission_type', 'age_restriction', 'ticket_status',
   'is_featured'
 ].join(',');
 

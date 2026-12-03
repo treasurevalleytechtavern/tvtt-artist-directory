@@ -1,14 +1,20 @@
 import { readLocalShows, readPublishedVenues, readShowExtras } from './home-data.mjs';
 import { venueSources } from './listing-sources.mjs';
-import { publicUrl } from './profile-template.mjs';
-import { showListings } from './show-card.mjs';
+import { escapeHtml, publicUrl } from './profile-template.mjs';
+import { localTime, showTicketMarkup } from './show-card.mjs';
+import { showDate } from './presentation.mjs';
 import { readVenueDirectory } from './venue-data.mjs';
 
 const main = document.getElementById('main');
 const profile = document.getElementById('venue-profile');
 const shows = document.getElementById('venue-shows');
 const status = shows.querySelector('[role="status"]');
+const list = document.getElementById('venue-show-list');
+const allShows = document.getElementById('venue-all-shows');
 const { venueId, venueSlug } = main.dataset;
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  weekday: 'short', month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC'
+});
 
 function addVenuePhoto(venue) {
   const intro = profile.querySelector('.venue-intro');
@@ -49,9 +55,37 @@ async function upcomingAtVenue() {
   const events = (await readLocalShows()).filter(event => event.venue_id === venueId);
   const { extras } = await readShowExtras(events);
   return events.map(event => {
-    const { source, attachment, ticket } = extras.get(event.publication_id) ?? {};
-    return { ...event, name: event.event_name, info_url: source || attachment, ticket_url: ticket };
+    const { artists, artwork, source, attachment, ticket } = extras.get(event.publication_id) ?? {};
+    return { ...event, name: event.event_name, info_url: source || attachment, ticket_url: ticket,
+      artists, flyer_url: artwork?.find(image => image.type === 'flyer')?.url };
   });
+}
+
+function venueShowCard(event) {
+  const date = new Date(event.event_date + 'T12:00:00Z');
+  const { month, day, weekday, year } = Object.fromEntries(dateFormat.formatToParts(date).map(({ type, value }) => [type, value]));
+  const lineup = event.artists?.join(' · ');
+  const age = event.age_restriction?.replaceAll('_', ' ');
+  const details = [
+    event.doors_time && `Doors ${localTime(event.doors_time)}`,
+    event.show_time && `Show ${localTime(event.show_time)}`,
+    age && (/^all ages$/i.test(age) ? 'All ages' : age)
+  ].filter(Boolean).join(' · ');
+  const flyer = publicUrl(event.flyer_url);
+  const { status, actions } = showTicketMarkup(event);
+  return `<li class="show">
+    <time class="venue-show-date" datetime="${escapeHtml(event.event_date)}">
+      <span class="sr-only">${showDate(event)}</span>
+      <span aria-hidden="true">${month}</span><strong aria-hidden="true">${day}</strong>
+      <span aria-hidden="true">${weekday} · ${year}</span>
+    </time>
+    <div class="venue-show-copy">
+      <h3>${escapeHtml(event.name)}</h3>
+      ${lineup ? `<p>${escapeHtml(lineup)}</p>` : ''}
+      ${details ? `<p>${escapeHtml(details)}</p>` : ''}
+      ${flyer ? `<a href="${escapeHtml(flyer)}">View flyer<span class="sr-only"> for ${escapeHtml(event.name)}</span></a>` : ''}
+      ${status}
+    </div>${actions}</li>`;
 }
 
 try {
@@ -66,9 +100,11 @@ try {
   } else {
     addVenuePhoto(publicVenue);
     const upcoming = venue?.upcoming ?? await upcomingAtVenue();
-    const listings = showListings(upcoming, []);
-    if (listings) shows.innerHTML = listings;
-    else shows.remove();
+    if (upcoming.length) {
+      list.innerHTML = `<ul class="shows venue-show-list">${upcoming.map(venueShowCard).join('')}</ul>`;
+      status.remove();
+      allShows.hidden = false;
+    } else shows.remove();
   }
 } catch {
   status.textContent = 'Live event listings are temporarily unavailable.';
