@@ -2,7 +2,7 @@ import { readDirectory } from './api.mjs';
 import { artistLinkMarkup, artistMeta, designation, escapeHtml, genres, photo, validSlug } from './profile-template.mjs';
 import { showDate, usePhotoFallback } from './presentation.mjs';
 import { showTicketMarkup } from './show-card.mjs';
-import { compareArtistNames } from './artist-order.mjs';
+import { compareArtistNames } from './artist-sort-v1.mjs';
 
 const form = document.querySelector('#filters');
 const grid = document.querySelector('#artists');

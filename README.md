@@ -33,7 +33,7 @@ Set the event's **Event information URL** or **Facebook event URL** to add **Vie
 
 ## Shared code and future publishing
 
-`assets/artist-order.mjs` provides the reusable artist-name comparator. It ignores case, decorative punctuation, and a leading standalone A, An, or The. The Recommended sort uses the feed's priority rank before comparing names, so client seniority stays private and takes precedence. Migration `20261202000200_tvtt_artist_directory_sort_rank.sql` supplies that rank. With an older feed, the directory retains the server's client order and applies the comparator within the remaining Recommended groups.
+`assets/artist-sort-v1.mjs` pins the shared TVTT artist-name comparator alongside the GitHub Pages assets. It ignores case, decorative punctuation, and a leading standalone A, An, or The. The Recommended sort uses the feed's priority rank before comparing names, so client seniority stays private and takes precedence. Migration `20261202000200_tvtt_artist_directory_sort_rank.sql` supplies that rank. With an older feed, the directory retains the server's client order and applies the comparator within the remaining Recommended groups.
 
 `assets/profile-template.mjs` exports the profile HTML and sitemap generators as pure JavaScript functions and also provides the browser rendering helpers. Update the Control Room’s `profile-template.mjs` copy when this source changes. CSS, icon assets, and live data modules are shared by all deployed pages.
 
