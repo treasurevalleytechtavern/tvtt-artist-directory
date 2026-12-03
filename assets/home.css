@@ -23,7 +23,7 @@
 .home-search input { padding-inline: .85rem; }
 .home-search form select { width: auto; }
 .home-search :is(#search-status, #search-results) { margin-top: .75rem; }
-.home-search ul, .home-venues ul { list-style: none; padding: 0; margin: 0; }
+.home-search ul { list-style: none; padding: 0; margin: 0; }
 .home-search li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .7rem; padding: .5rem 0; border-top: 1px solid var(--scene-rule); }
 .home-search li span { color: var(--muted); }
 .home-search b { font: 700 .875rem var(--scene-mono); text-transform: uppercase; }
@@ -143,11 +143,6 @@
 .home-wall-controls { display: flex; flex-wrap: wrap; gap: .35rem; }
 .scene-home .home-wall-controls button { padding-inline: .5rem; background: transparent; border-color: #707070; color: var(--home-ink); }
 .scene-home .home-wall-controls button:hover { background: #ccc; border-color: var(--home-ink); }
-
-.home-venues { padding-top: 1rem; border-top: 1px solid var(--scene-rule); }
-.home-venues p { margin-block: .3rem; color: var(--muted); }
-.home-venues ul { display: flex; flex-wrap: wrap; gap: .35rem .9rem; }
-.home-venues a { display: inline-flex; align-items: center; min-height: 44px; }
 
 .home-about { padding: clamp(1rem, 3vw, 1.65rem) clamp(1.1rem, 4vw, 3rem); background: #d4d4d4; color: var(--home-ink); }
 .home-about p { margin-top: .65rem; max-width: 75ch; }

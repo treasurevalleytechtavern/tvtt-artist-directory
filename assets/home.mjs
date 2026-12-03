@@ -87,7 +87,7 @@ function showMarkup(event, extras) {
   </details></li>`;
 }
 
-function renderVenues(events) {
+function indexVenues(events) {
   const venues = new Map();
   for (const event of events) {
     if (!event.venue_name) continue;
@@ -96,12 +96,6 @@ function renderVenues(events) {
     if (!venues.has(key)) venues.set(key, result('Venue', event.venue_name, showLink(event), place));
   }
   index.Venue = [...venues.values()].sort((a, b) => a.label.localeCompare(b.label, 'en'));
-  get('venues-status').textContent = index.Venue.length
-    ? 'Find venues through their upcoming shows.'
-    : 'Venues will appear here when local shows are published.';
-  const list = get('home-venues');
-  list.innerHTML = index.Venue.map(venue => `<li><a href="${venue.href}">${escapeHtml(venue.label)}</a></li>`).join('');
-  list.hidden = index.Venue.length === 0;
 }
 
 function fillRandomPhoto(selector, urls, fallbackUrls = []) {
@@ -262,7 +256,7 @@ async function loadShows() {
     index.Show = events.map(event => result('Show', event.event_name, showLink(event),
       [showDate(event), event.venue_name].filter(Boolean).join(' · '),
       [event.venue_city, ...(extras.get(event.publication_id)?.artists ?? [])].join(' ')));
-    renderVenues(events);
+    indexVenues(events);
     sources.Show = sources.Venue = 'ready';
     openShowFromLink();
 
@@ -285,7 +279,6 @@ async function loadShows() {
     sources.Show = sources.Venue = 'error';
     showsStatus.textContent = 'Upcoming shows are temporarily unavailable.';
     wallStatus.textContent = 'Show images are temporarily unavailable.';
-    get('venues-status').textContent = 'Venues are temporarily unavailable.';
   }
   renderSearch();
 }
@@ -293,6 +286,14 @@ async function loadShows() {
 form.hidden = false;
 form.addEventListener('input', renderSearch);
 form.addEventListener('submit', event => { event.preventDefault(); renderSearch(); });
+get('browse-venues').addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  query.value = '';
+  type.value = 'Venue';
+  renderSearch();
+  query.focus();
+});
 window.addEventListener('hashchange', openShowFromLink);
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#show-"]');
