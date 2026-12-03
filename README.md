@@ -60,19 +60,17 @@ Set the event's **Event information URL** or **Facebook event URL** to add **Vie
 
 `assets/artist-sort-v1.mjs` pins the shared TVTT artist-name comparator alongside the GitHub Pages assets. It ignores case, decorative punctuation, and a leading standalone A, An, or The. The default **Local artists first** sort uses the public feed’s locality classification in this order: local, touring, unclassified. Each group uses the shared name comparator. **Part of the Tavern** remains a designation and a filter. The sort works with either version of the public feed.
 
-`assets/profile-template.mjs` exports the profile HTML and sitemap generators as pure JavaScript functions and also provides the browser rendering helpers. Update the Control Room’s `profile-template.mjs` copy when this source changes. See the reference profile below for the future Scene shell update.
+`assets/profile-template.mjs` exports the profile HTML and sitemap generators as pure JavaScript functions and also provides the browser rendering helpers. The repository’s generator now emits the Scene shell. Sync the Control Room copy of `profile-template.mjs` before regenerating live profiles from that app.
 
 ### Scene design and generator handoff
 
-[Far From Giants](artists/far-from-giants/index.html) is the reference for the next Control Room HTML generator update. The directory and reference profile load the same shared resources directly from the site root:
+[Far From Giants](artists/far-from-giants/index.html) remains the reference for generated profile styling. The directory and artist profiles load the same shared resources directly from the site root:
 
 - `/assets/site.css` provides the existing grid, accessibility utilities, and artist and show components. Load `/assets/scene.css` after it and add `class="scene"` to the body to opt into black surfaces, white and gray text, and the shared typography, masthead and component styles. New directory and venue pages can reuse this shell.
 - Use `<link rel="icon" href="/assets/scene.favicon.png" type="image/png">` on Scene pages. `/assets/scene-social.png` is the directory’s social preview and can serve as the fallback preview for Scene pages without a photo. Keep artist images as the profile preview when available.
-- Emit the skip link, then the static `.scene-masthead` markup shown in the reference. The compact modifier is for detail pages. Keep `.scene-wordmark` and `.scene-region` as siblings inside `.scene-lockup`, with the period in its own span and a line break inside the region. The stylesheet handles scaling, the separator and the mobile layout. The profile lockup and back link point to `/artists/`. Keep the tagline and linked creator credit in `.scene-masthead-notes`.
+- Emit the skip link, then the static `.scene-masthead` using `artistMastheadMarkup()`. The compact modifier is for detail pages. The shared menu links Home to `/`, Artist to `/artists/`, and Venue to `/?type=venue#scene-search` to open venue results. The profile lockup and back link point to `/artists/`. The tagline and linked creator credit appear below the lockup.
 - Emit `main#main.profile` with `tabindex="-1"`, `data-artist-id` and `data-artist-slug`. Keep the static artist markup inside `#artist-profile`, with `.profile-hero`, optional biography and optional lazy Spotify section as direct children. Emit `#artist-shows.profile-section` as a sibling of `#artist-profile` inside main. The shared `/assets/profile.mjs` module refreshes public data and arranges the show listings after fetching.
 - Keep the profile’s description, canonical URL, Open Graph fields and JSON-LD in the head. Use `Artist Name | Scene Treasure Valley` for the page and Open Graph titles. Preserve the asset paths rooted at `/assets/` and the generated paths at `artists/<slug>/index.html`. Serve the repo root when previewing locally so the paths match GitHub Pages.
-
-Far From Giants uses the new shell in its checked-in HTML. The existing generator still emits the legacy shell, so regenerating the reference with it would overwrite the redesign. After approval, apply the shell in Control Room and compare generated output against the reference before regenerating the other profiles.
 
 `assets/show-card.mjs` exports the show card and its ticket controls separately. Other TVTT sites can reuse them with their public show feed. Pass a publication-filtered `ticket_url`, public `status`, `admission_type`, and `ticket_status`, and set `past: true` for archived listings.
 

@@ -53,6 +53,40 @@
   --scene-logo-size: clamp(2.8rem, 8.8vw, 5.5rem);
 }
 
+.scene-masthead-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .65rem 1rem;
+}
+
+.scene-menu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-self: end;
+  border: 1px solid var(--scene-control);
+  font: 700 .875rem/1.25 var(--scene-mono);
+}
+
+.scene-menu a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: .25rem clamp(.55rem, 1.45vw, .95rem);
+  color: var(--scene-ink);
+  text-decoration: none;
+}
+
+.scene-menu a + a { border-inline-start: 1px solid var(--scene-rule); }
+.scene-menu a[aria-current] { background: var(--scene-selected); }
+.scene-menu a:hover { background: var(--scene-hover); text-decoration: underline; }
+.scene-menu a:focus-visible { position: relative; z-index: 1; outline-offset: 2px; }
+
+@media (max-width: 42rem) {
+  .scene-masthead-top { grid-template-columns: minmax(0, 1fr); }
+  .scene-menu { grid-row: 1; }
+}
+
 .scene .scene-lockup {
   display: flex;
   align-items: center;

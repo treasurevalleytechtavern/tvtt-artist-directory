@@ -284,6 +284,10 @@ async function loadShows() {
 }
 
 form.hidden = false;
+if (new URLSearchParams(location.search).get('type') === 'venue') {
+  type.value = 'Venue';
+  renderSearch();
+}
 form.addEventListener('input', renderSearch);
 form.addEventListener('submit', event => { event.preventDefault(); renderSearch(); });
 get('browse-venues').addEventListener('click', event => {

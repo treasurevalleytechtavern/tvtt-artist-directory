@@ -2,7 +2,6 @@ const siteUrl = 'https://scene.treasurevalleytechtavern.com/';
 const directoryPath = 'artists/';
 export const directoryUrl = siteUrl + directoryPath;
 export const artistPagePath = slug => `${directoryPath}${slug}/index.html`;
-const tvtt = 'Treasure Valley Tech Tavern';
 const designationText = 'These artists work directly with Treasure Valley Tech Tavern for digital support.';
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => entities[char]);
@@ -99,17 +98,30 @@ export function profileContent(artist) {
     ${spotifyArtistSection(artist)}`;
 }
 
-function siteHeader() {
-  return `<a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header"><div class="site-header-inner">
-    <a href="https://treasurevalleytechtavern.com/" class="site-logo"><img src="/assets/tvtt-circle-logo.png" alt="${tvtt}" width="60" height="60"></a>
-    <nav aria-label="Main navigation"><a href="../">Artist Directory</a><a href="https://treasurevalleytechtavern.com/">Home</a></nav>
-  </div></header>`;
+export function artistMastheadMarkup({ directory = false } = {}) {
+  const lockup = `<span class="scene-wordmark">scene<span>.</span></span>
+        <span class="scene-region">Treasure<br>Valley</span>`;
+  const wordmark = directory
+    ? `<div class="scene-lockup" role="img" aria-label="Scene Treasure Valley">${lockup}</div>`
+    : `<a class="scene-lockup" href="/artists/" aria-label="Scene Treasure Valley artist directory">${lockup}</a>`;
+  return `<header class="scene-masthead${directory ? '' : ' scene-masthead--compact'}">
+    <div class="scene-masthead-top">
+      ${wordmark}
+      <nav class="scene-menu" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/artists/" aria-current="${directory ? 'page' : 'location'}">Artist</a>
+        <a href="/?type=venue#scene-search">Venue</a>
+      </nav>
+    </div>
+    <div class="scene-masthead-notes">
+      <p>For the love of the scene.<br><span>Homegrown in Idaho.</span></p>
+      <a class="scene-credit" href="https://treasurevalleytechtavern.com/"><span>Built by</span>Treasure Valley<br>Tech Tavern</a>
+    </div>
+  </header>`;
 }
 
-function siteFooter() {
-  return `<footer class="site-footer"><div><p>Powered by ${tvtt}</p>
-    <p>Issues? <a href="mailto:issues@treasurevalleytechtavern.com">Send us an email</a></p></div>
+export function artistFooterMarkup() {
+  return `<footer class="site-footer"><p>Issues? <a href="mailto:issues@treasurevalleytechtavern.com">Send us an email</a></p>
     <nav aria-label="Footer navigation"><a href="https://treasurevalleytechtavern.com/contact/">Contact</a></nav></footer>`;
 }
 
@@ -129,25 +141,27 @@ export function renderArtistPage(artist) {
     ...(links.some(link => link.platform) && { sameAs: links.filter(link => link.platform).map(link => link.url) }),
     ...(artist.genres?.length && ['band', 'collective'].includes(artist.artist_type) && { genre: artist.genres }),
   };
-  const title = escapeHtml(`${artist.name} | ${tvtt} Artist Directory`);
+  const title = escapeHtml(`${artist.name} | Scene Treasure Valley`);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title><meta name="description" content="${escapeHtml(excerpt)}">
 <link rel="canonical" href="${canonical}">
 <meta property="og:type" content="profile"><meta property="og:title" content="${title}">
 <meta property="og:description" content="${escapeHtml(excerpt)}"><meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${escapeHtml(image || siteUrl + 'assets/tvtt-circle-logo.png')}">
-<meta property="og:image:alt" content="${escapeHtml(image ? artist.name : tvtt)}">
+<meta property="og:image" content="${escapeHtml(image || siteUrl + 'assets/scene-social.png')}">
+<meta property="og:image:alt" content="${escapeHtml(image ? artist.name : 'Scene Treasure Valley')}">
 <link rel="icon" href="/assets/scene.favicon.png" type="image/png"><link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/scene.css">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
-</head><body>${siteHeader()}
-<main id="main" class="profile" data-artist-id="${escapeHtml(artist.id)}" data-artist-slug="${escapeHtml(artist.slug)}">
-<a href="../" class="back-link">Back to Artist Directory</a>
+</head><body class="scene"><a class="skip-link" href="#main">Skip to content</a>
+  ${artistMastheadMarkup()}
+<main id="main" class="profile" tabindex="-1" data-artist-id="${escapeHtml(artist.id)}" data-artist-slug="${escapeHtml(artist.slug)}">
+<a href="/artists/" class="back-link">Back to Artist Directory</a>
 <div id="artist-profile">${profileContent(artist)}</div>
 <section id="artist-shows" class="profile-section"><h2>Shows</h2>
 <p>Shows listed by Treasure Valley Tech Tavern.</p><p role="status">Checking for upcoming shows…</p>
 <noscript>Enable JavaScript to see show listings.</noscript></section>
-</main>${siteFooter()}
+</main>${artistFooterMarkup()}
 <script type="module" src="/assets/profile.mjs"></script></body></html>
 `;
 }
