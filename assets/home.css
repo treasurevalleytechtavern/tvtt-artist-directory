@@ -20,7 +20,6 @@
 }
 
 .scene-home .home-search :is(input, select, button) { border-radius: 0; }
-.home-search-label { grid-column: 1 / -1; font-size: .875rem; font-weight: 650; }
 .home-search input { padding-inline: .85rem; }
 .home-search form select { width: auto; }
 .home-search :is(#search-status, #search-results) { margin-top: .75rem; }
