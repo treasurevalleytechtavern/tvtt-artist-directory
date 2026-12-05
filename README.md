@@ -49,7 +49,7 @@ For each Polaroid, place a WebP or JPEG in `assets/home/` and replace the placeh
 
 The generated page contains a searchable static profile. The deployed page refreshes public artist fields and shows by artist ID. The show list stays empty until TVTT Core has an approved, announced event and website publication with the artist confirmed on the lineup. Past events need existing website publication history. The Control Room content preview shows the profile fields and links before upload.
 
-Set **Spotify URL** on the artist record to their Spotify artist profile to display the artist player. The profile loads one responsive Spotify iframe as the visitor approaches it.
+Set **Spotify URL** to the artist’s Spotify profile to display the Spotify player. When the artist has no Spotify profile URL, enter a YouTube video or playlist in **YouTube URL** to display a YouTube player. A channel link still appears with the artist’s other links. The player loads as the visitor approaches it.
 
 ## Publish a ticket link
 

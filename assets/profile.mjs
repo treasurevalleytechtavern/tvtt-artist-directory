@@ -11,14 +11,15 @@ shows.classList.add('profile-section');
 // Keep the live show container outside the subtree during profile refresh.
 if (shows.parentElement !== main) main.append(shows);
 const heading = '<h2>Shows</h2><p>Shows listed by Treasure Valley Tech Tavern.</p>';
+const playerSection = ':is(.spotify-section, .youtube-section)';
 if (!shows.firstElementChild) shows.innerHTML = heading + '<p role="status">Checking for upcoming shows…</p>';
 
 function arrangeProfile() {
   // The generated profile template remains unchanged. Group its bio and the
   // separate show container only after the live profile has been refreshed.
   const bio = Array.from(profile.children).find(node =>
-    node.matches('.profile-section:not(.spotify-section)'));
-  const player = profile.querySelector(':scope > .spotify-section');
+    node.matches(`.profile-section:not(${playerSection})`));
+  const player = profile.querySelector(`:scope > ${playerSection}`);
   const column = document.createElement('div');
   column.className = 'profile-left';
   if (bio) {
@@ -43,7 +44,7 @@ try {
         template.content.childElementCount !== profile.childElementCount) {
       const player = profile.lastElementChild;
       const refreshedPlayer = template.content.lastElementChild;
-      if (player?.matches('.spotify-section') && player.isEqualNode(refreshedPlayer)) {
+      if (player?.matches(playerSection) && player.isEqualNode(refreshedPlayer)) {
         // Leave the iframe in place when only the artist details have changed.
         refreshedPlayer.remove();
         while (profile.firstChild !== player) profile.firstChild.remove();

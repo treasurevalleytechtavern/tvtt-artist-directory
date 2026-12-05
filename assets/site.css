@@ -65,7 +65,7 @@ main { min-height: 68vh; }
 .directory-hero h1, .profile h1 { font-size: clamp(3rem, 9vw, 6.2rem); }
 .directory-hero h1 { text-shadow: 0 0 30px #63e0e53d; }
 .directory-hero > p:last-child { color: var(--muted); font-size: clamp(1.05rem, 2.6vw, 1.3rem); margin-top: .8rem; }
-.filters, .artist-card, .profile-section:not(.spotify-section), .profile-hero { border: 1px solid var(--border); background: var(--panel); border-radius: 14px; }
+.filters, .artist-card, .profile-section:not(.spotify-section, .youtube-section), .profile-hero { border: 1px solid var(--border); background: var(--panel); border-radius: 14px; }
 .filters { padding: clamp(.8rem, 3vw, 1.4rem); display: grid; gap: 1rem; }
 .categories { padding: 0; border: 0; margin: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: .4rem .55rem; }
 button, .categories span, .show-links a {
@@ -138,7 +138,8 @@ select {
 .profile-heading, .profile-section { display: grid; gap: .9rem; justify-items: start; padding: clamp(1rem, 4vw, 1.9rem); min-width: 0; }
 .profile h2 { color: var(--cyan); font-size: clamp(2rem, 5vw, 3rem); }
 .bio { white-space: pre-line; max-width: 76ch; }
-.spotify-section { gap: .5rem; padding: 0; align-content: start; }
+.spotify-section, .youtube-section { gap: .5rem; padding: 0; align-content: start; }
+.youtube { display: block; width: 100%; height: auto; min-height: 200px; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; }
 .spotify {
   display: block;
   width: min(100%, 680px);
@@ -171,11 +172,11 @@ select {
   .filter-inputs { grid-template-columns: 1.4fr 1fr 1fr; }
   .profile-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
   .profile-hero .artist-photo { aspect-ratio: auto; min-height: 290px; }
-  #artist-profile:has(> :is(.profile-left, .profile-section:not(.spotify-section))):has(> .spotify-section) {
+  #artist-profile:has(> :is(.profile-left, .profile-section:not(.spotify-section, .youtube-section))):has(> :is(.spotify-section, .youtube-section)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
-  #artist-profile:has(> :is(.profile-left, .profile-section:not(.spotify-section))) > .spotify-section {
+  #artist-profile:has(> :is(.profile-left, .profile-section:not(.spotify-section, .youtube-section))) > :is(.spotify-section, .youtube-section) {
     padding-block-start: calc(clamp(1rem, 4vw, 1.9rem) + 1px);
   }
   #artist-profile > .profile-hero { grid-column: 1 / -1; }
