@@ -135,9 +135,9 @@ export async function readShowExtras(events) {
         const image = mimeType && mimeType !== 'application/octet-stream'
           ? mimeType.startsWith('image/')
           : /\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/i.test(new URL(url).pathname);
-        if (image) record.artwork.push({ url, alt: row.alt_text, type: row.asset_type });
+        if (image) record.artwork.push({ url, alt: row.alt_text, type: row.asset_type, credit: row.credit_text });
         else if (!mimeType && ['flyer', 'photo', 'social_graphic', 'logo', 'release_artwork'].includes(row.asset_type)) {
-          record.artwork.push({ url, alt: row.alt_text, type: row.asset_type });
+          record.artwork.push({ url, alt: row.alt_text, type: row.asset_type, credit: row.credit_text });
           record.attachment ||= publicUrl(row.external_url);
         } else record.attachment ||= url;
       }],

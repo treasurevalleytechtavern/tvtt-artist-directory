@@ -104,6 +104,10 @@ select {
   color: var(--soft); font-size: .85rem;
 }
 .artist-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #111; }
+.artist-credited-photo { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-self: stretch; margin: 0; min-width: 0; }
+.artist-credited-photo .image-credit { padding: .4rem .65rem; }
+.artist-credited-photo:has(.artist-image[hidden]) .image-credit { display: none; }
+.image-credit { color: var(--muted); font-size: .875rem; }
 .card-body { display: flex; flex: 1; flex-direction: column; align-items: start; gap: .65rem; padding: 1rem; }
 .card-body h2 { font-size: clamp(1.9rem, 4vw, 2.4rem); }
 .card-body h2 a { text-decoration: none; color: var(--text); }

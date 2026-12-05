@@ -171,10 +171,17 @@ function startWall(queue) {
     }
     if (item.attachment || item.source) {
       source.href = item.attachment || item.source;
-      source.textContent = item.attachment ? 'View attachment' : art?.credit ? `Source: ${art.credit}` : 'Event website';
+      source.textContent = item.attachment ? 'View attachment' : 'Event website';
     }
-    caption.textContent = `${event.event_name} · ${showDate(event)}`;
-    if (announce) announcement.textContent = `Show ${position + 1} of ${queue.length}. ${caption.textContent}`;
+    const title = `${event.event_name} · ${showDate(event)}`;
+    caption.textContent = title;
+    if (art?.credit?.trim()) {
+      const credit = document.createElement('span');
+      credit.className = 'image-credit';
+      credit.textContent = art.credit.trim();
+      caption.append(document.createElement('br'), credit);
+    }
+    if (announce) announcement.textContent = `Show ${position + 1} of ${queue.length}. ${title}`;
     pause.textContent = paused ? 'Play' : 'Pause';
     schedule();
   }
