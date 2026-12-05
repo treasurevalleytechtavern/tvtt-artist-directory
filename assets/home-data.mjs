@@ -1,4 +1,5 @@
 import { projectUrl, publishableKey } from './config.mjs';
+import { publicMediaUrl } from './api.mjs';
 import { publicUrl, validSlug } from './profile-template.mjs';
 import { showSources, venueSources } from './listing-sources.mjs';
 
@@ -114,9 +115,7 @@ export function readVenueShows(venueId, now = new Date()) {
 function publishedAssetUrl(asset) {
   const external = publicUrl(asset.external_url);
   if (external) return external;
-  const path = asset.storage_path?.split('/');
-  if (asset.storage_bucket !== 'public-media' || !path?.every(part => part && part !== '..' && part !== '.')) return '';
-  return projectUrl + '/storage/v1/object/public/public-media/' + path.map(encodeURIComponent).join('/');
+  return asset.storage_bucket === 'public-media' ? publicMediaUrl(asset.storage_path) : '';
 }
 
 export async function readShowExtras(events) {
