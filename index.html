@@ -1,129 +1,43 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Scene Treasure Valley</title>
-  <meta name="description" content="A little corner of the internet for our music community. Discover Treasure Valley artists, venues and upcoming shows.">
-  <link rel="canonical" href="https://scene.treasurevalleytechtavern.com/">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Scene Treasure Valley">
-  <meta property="og:description" content="Discover Treasure Valley artists, venues and upcoming shows.">
-  <meta property="og:url" content="https://scene.treasurevalleytechtavern.com/">
-  <meta property="og:image" content="https://scene.treasurevalleytechtavern.com/assets/scene-social.png">
-  <link rel="icon" href="/assets/scene.favicon.png" type="image/png">
-  <link rel="stylesheet" href="/assets/site.css">
-  <link rel="stylesheet" href="/assets/scene.css">
-  <link rel="stylesheet" href="/assets/home.css">
-  <script type="module" src="/assets/home.mjs"></script>
-</head>
-<body class="scene scene-home">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="scene-masthead">
-    <div class="scene-lockup" role="img" aria-label="Scene Treasure Valley">
-      <span class="scene-wordmark">scene<span>.</span></span>
-      <span class="scene-region">Treasure<br>Valley</span>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dyssonance | Scene Treasure Valley</title><meta name="description" content="Boise-based hard rock band blending alternative metal, heavy guitar riffs, and post-grunge influences with socially conscious songwriting.">
+<link rel="canonical" href="https://scene.treasurevalleytechtavern.com/artists/dyssonance/">
+<meta property="og:type" content="profile"><meta property="og:title" content="Dyssonance | Scene Treasure Valley">
+<meta property="og:description" content="Boise-based hard rock band blending alternative metal, heavy guitar riffs, and post-grunge influences with socially conscious songwriting."><meta property="og:url" content="https://scene.treasurevalleytechtavern.com/artists/dyssonance/">
+<meta property="og:image" content="https://scene.treasurevalleytechtavern.com/assets/scene-social.png">
+<meta property="og:image:alt" content="Scene Treasure Valley">
+<link rel="icon" href="/assets/scene.favicon.png" type="image/png"><link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/scene.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicGroup","name":"Dyssonance","url":"https://scene.treasurevalleytechtavern.com/artists/dyssonance/","description":"Boise-based hard rock band blending alternative metal, heavy guitar riffs, and post-grunge influences with socially conscious songwriting.","sameAs":["https://www.instagram.com/dyssonancemusic/","https://www.facebook.com/Dyssonancemusic/","https://www.youtube.com/channel/UCuPr5xSbAn4VnirJTiK94MQ","https://open.spotify.com/artist/0a8iJd5VTrvbveQ8aiIUHm","https://dyssonancemusic.bandcamp.com/","https://music.apple.com/us/artist/dyssonance/1617158820"]}</script>
+</head><body class="scene"><a class="skip-link" href="#main">Skip to content</a>
+  <header class="scene-masthead scene-masthead--compact">
+    <div class="scene-masthead-top">
+      <a class="scene-lockup" href="/artists/" aria-label="Scene Treasure Valley artist directory"><span class="scene-wordmark">scene<span>.</span></span>
+        <span class="scene-region">Treasure<br>Valley</span></a>
+      <nav class="scene-menu" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/artists/" aria-current="location">Artist</a>
+        <a href="/venues/">Venue</a>
+      </nav>
     </div>
     <div class="scene-masthead-notes">
       <p>For the love of the scene.<br><span>Homegrown in Idaho.</span></p>
-      <p class="scene-credit"><span>Built by</span>Treasure Valley<br>Tech Tavern</p>
+      <a class="scene-credit" href="https://treasurevalleytechtavern.com/"><span>Built by</span>Treasure Valley<br>Tech Tavern</a>
     </div>
   </header>
-  <main id="main" tabindex="-1">
-    <section id="scene-search" class="home-search" aria-label="Search Scene">
-      <form id="search-form" role="search" hidden>
-        <label class="sr-only" for="search-query">Search by artist, venue, show, or genre</label>
-        <input id="search-query" type="search" name="q" placeholder="Find a band, venue, show, or genre…" autocomplete="off">
-        <label class="sr-only" for="search-type">Result type</label>
-        <select id="search-type" name="type">
-          <option value="">All types</option>
-          <option value="Artist">Artists</option>
-          <option value="Venue">Venues</option>
-          <option value="Show">Shows</option>
-        </select>
-        <button type="submit">Search</button>
-      </form>
-      <noscript><p>Enable JavaScript to search Scene and see upcoming shows. You can also visit the <a href="/artists/">artist directory</a>.</p></noscript>
-      <p id="search-status" role="status" hidden></p>
-      <ul id="search-results" hidden></ul>
-    </section>
-
-    <section class="home-paper home-intro" aria-labelledby="home-title">
-      <h1 id="home-title">THE MUSIC. THE PLACES. THE PEOPLE.</h1>
-      <p>A little corner of the internet for our music community.</p>
-    </section>
-
-    <nav class="home-polaroids" aria-label="Explore Scene">
-      <a class="home-polaroid" href="/artists/">
-        <span class="home-tape" aria-hidden="true"></span>
-        <span class="home-photo home-photo--artists" aria-hidden="true">Artist photo</span>
-        <span class="home-polaroid-label"><strong>Artists</strong><span>Discover the music.</span></span>
-      </a>
-      <a class="home-polaroid" href="/venues/">
-        <span class="home-tape" aria-hidden="true"></span>
-        <span class="home-photo home-photo--venues" aria-hidden="true">Venue photo</span>
-        <span class="home-polaroid-label"><strong>Venues</strong><span>Explore the places.</span></span>
-      </a>
-      <a class="home-polaroid" href="#happening-here">
-        <span class="home-tape" aria-hidden="true"></span>
-        <span class="home-photo home-photo--shows" aria-hidden="true">Show photo</span>
-        <span class="home-polaroid-label"><strong>Shows</strong><span>Go see something.</span></span>
-      </a>
-    </nav>
-
-    <div class="home-board">
-      <section id="happening-here" aria-labelledby="happening-title" tabindex="-1">
-        <h2 id="happening-title">Happening Here</h2>
-        <p class="home-kicker">Upcoming shows in the Treasure Valley.</p>
-        <p id="shows-status" role="status">Checking for upcoming shows…</p>
-        <noscript><p>Upcoming listings are available with JavaScript enabled.</p></noscript>
-        <ol id="home-shows" class="home-show-list" hidden></ol>
-        <details id="more-shows" class="home-more" hidden>
-          <summary>View all shows</summary>
-          <ol id="remaining-shows" class="home-show-list" start="5"></ol>
-        </details>
-      </section>
-      <section class="home-wall" aria-labelledby="wall-title">
-        <h2 id="wall-title">On the Wall</h2>
-        <div class="home-wall-art">
-          <p id="wall-status" role="status">Checking for upcoming show images…</p>
-          <a id="flyer-link" hidden><img id="flyer-image" alt="" referrerpolicy="no-referrer"></a>
-        </div>
-        <p id="flyer-caption" class="home-wall-caption" aria-live="off" hidden></p>
-        <div class="home-wall-links">
-          <a id="flyer-details" hidden>See show details</a>
-          <a id="flyer-tickets" hidden>Get tickets</a>
-          <a id="flyer-source" hidden>Event website</a>
-        </div>
-        <div id="flyer-controls" class="home-wall-controls" aria-label="Show image controls" hidden>
-          <button type="button" id="flyer-prev">Previous</button>
-          <button type="button" id="flyer-next">Next</button>
-          <button type="button" id="flyer-pause">Pause</button>
-        </div>
-        <span id="flyer-announcement" class="sr-only" aria-live="polite"></span>
-      </section>
-    </div>
-
-    <section class="home-about" id="about-scene" aria-labelledby="about-title">
-      <h2 id="about-title">Why scene. exists</h2>
-      <p>I love going to shows, discovering bands I've never heard before, and being part of the community that live music brings together.</p>
-      <p>Finding local bands shouldn't be so difficult. I'm already out there discovering them and doing the research, so why not share what I find?</p>
-      <p>The music scene can only grow if we build it.</p>
-    </section>
-    <section class="home-paper home-contribute" id="contribute" aria-labelledby="contribute-title">
-      <h2 id="contribute-title">KNOW SOMETHING WE'RE MISSING?</h2>
-      <p>A band? A venue? A show? Help us fill in the gaps.</p>
-      <a href="mailto:issues@treasurevalleytechtavern.com?subject=Scene%20suggestion">Contribute to the scene.</a>
-    </section>
-  </main>
-  <footer class="site-footer home-footer">
-    <nav aria-label="Footer navigation">
-      <a href="#about-scene">About scene.</a>
-      <span>Scene etiquette <small>(planned)</small></span>
-      <a href="#contribute">Suggest an update</a>
-      <a href="https://treasurevalleytechtavern.com/contact/">Contact</a>
-    </nav>
-    <p>Homegrown in Idaho. Built by <a href="https://treasurevalleytechtavern.com/">Treasure Valley Tech Tavern</a>.</p>
-  </footer>
-</body>
-</html>
+<main id="main" class="profile" tabindex="-1" data-artist-id="0c5bae6a-e3c9-44dc-bfef-c7a49224f7bd" data-artist-slug="dyssonance">
+<a href="/artists/" class="back-link">Back to Artist Directory</a>
+<div id="artist-profile"><section class="profile-hero"><div class="artist-photo"><div class="photo-fallback"><span>Photo unavailable</span></div></div>
+    <div class="profile-heading"><h1>Dyssonance</h1><ul class="artist-meta"><li>Local Artist</li><li>Boise, United States</li><li>Idaho</li></ul>
+    
+    <ul class="platforms"><li><a href="https://www.instagram.com/dyssonancemusic/"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/assets/icons.svg#instagram"></use></svg><span>Instagram</span></a></li><li><a href="https://www.facebook.com/Dyssonancemusic/"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/assets/icons.svg#facebook"></use></svg><span>Facebook</span></a></li><li><a href="https://www.youtube.com/channel/UCuPr5xSbAn4VnirJTiK94MQ"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/assets/icons.svg#youtube"></use></svg><span>YouTube</span></a></li><li><a href="https://open.spotify.com/artist/0a8iJd5VTrvbveQ8aiIUHm"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/assets/icons.svg#spotify"></use></svg><span>Spotify</span></a></li><li><a href="https://dyssonancemusic.bandcamp.com/"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/assets/icons.svg#bandcamp"></use></svg><span>Bandcamp</span></a></li><li><a href="https://music.apple.com/us/artist/dyssonance/1617158820"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/assets/icons.svg#apple"></use></svg><span>Apple Music</span></a></li><li><a href="https://distrokid.com/hyperfollow/dyssonance/pennies-for-lives"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/assets/icons.svg#link"></use></svg><span>More links</span></a></li></ul></div></section>
+    <section class="profile-section"><h2>About Dyssonance</h2><p class="bio">Dyssonance is a hard rock band from Boise, Idaho, combining elements of alternative metal, heavy rock, and post-grunge.</p><p class="bio">Their recorded music includes the 2022 singles We All Fall Down and Pennies For Lives, with the latter exploring the value of human life and the importance of recognizing the worth of others.</p><p class="bio">Dyssonance has performed within the Treasure Valley&#39;s independent rock and metal community, sharing stages with local acts including We Were Giants, Rome In Flames, Faded Leroy, Reverie, and Lieform. Their documented appearances at Boise&#39;s Knitting Factory reflect their continued involvement in the region&#39;s heavy music scene.</p></section>
+    <section class="profile-section spotify-section"><h2>Listen on Spotify</h2>
+      <iframe class="spotify" title="Dyssonance on Spotify" src="https://open.spotify.com/embed/artist/0a8iJd5VTrvbveQ8aiIUHm" height="352"
+        allow="encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></section></div>
+<section id="artist-shows" class="profile-section"><h2>Shows</h2>
+<p>Shows listed by Treasure Valley Tech Tavern.</p><p role="status">Checking for upcoming shows…</p>
+<noscript>Enable JavaScript to see show listings.</noscript></section>
+</main><footer class="site-footer"><p>Issues? <a href="mailto:issues@treasurevalleytechtavern.com">Send us an email</a></p>
+    <nav aria-label="Footer navigation"><a href="https://treasurevalleytechtavern.com/contact/">Contact</a></nav></footer>
+<script type="module" src="/assets/profile.mjs"></script></body></html>
